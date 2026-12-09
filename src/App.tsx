@@ -42,8 +42,8 @@ const destinations = [
 ] as const
 type Page = (typeof destinations)[number][0]
 const initialSettings: ApiSettings = {
-  provider: 'openai',
-  model: defaultModel('openai'),
+  provider: 'gemini',
+  model: defaultModel('gemini'),
   baseUrl: '',
   apiKey: '',
 }
@@ -239,7 +239,7 @@ function Product() {
       setMeeting((current) => ({ ...current, runs: [saved, ...current.runs] }))
       setSelected(saved.id)
       setDirty(true)
-      setNotice(record.meta.partial ? 'Audit incomplete. Review the candidate claims.' : '')
+      setNotice('')
     } catch (error) {
       if (controller.current === active) {
         report(error, 'Analysis failed.')
@@ -257,7 +257,7 @@ function Product() {
     setMode(next)
     setConsent(false)
     if (next === 'demo' && version === 'v3') setVersion('v2')
-    if (next === 'live' && mode !== 'live') setVersion('v3')
+    if (next === 'live' && mode !== 'live') setVersion('v2')
   }
 
   function loadSample(input: MeetingInput) {
@@ -482,6 +482,7 @@ function Product() {
                   <label>
                     Provider{' '}
                     <select
+                      aria-label="Provider"
                       value={settings.provider}
                       onChange={(event) => {
                         const provider = event.target.value as ApiSettings['provider']
@@ -510,6 +511,18 @@ function Product() {
                       }}
                     />
                   </label>
+                  {settings.provider !== 'custom' && (
+                    <button
+                      type="button"
+                      className="product-button secondary"
+                      onClick={() => {
+                        setSettings({ ...settings, model: defaultModel(settings.provider) })
+                        setConsent(false)
+                      }}
+                    >
+                      Reset to default model
+                    </button>
+                  )}
                   {settings.provider === 'custom' && (
                     <label>
                       Provider base URL{' '}

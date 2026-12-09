@@ -140,9 +140,14 @@ test('live v3 requires consent, reports a provider error, and recovers with mock
   await page.goto(url)
   await page.getByRole('button', { name: 'I am 13 or older' }).click()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  assert.equal(await page.getByLabel('Provider', { exact: true }).inputValue(), 'gemini')
+  assert.equal(await page.getByLabel('Model identifier').inputValue(), 'gemini-3.6-flash')
+  await page.getByLabel('Provider', { exact: true }).selectOption('openai')
   await page.getByLabel('API key', { exact: true }).fill('local-mock-token')
   await page.getByRole('button', { name: 'Workspace', exact: true }).click()
   await page.getByRole('button', { name: 'Live model', exact: true }).click()
+  assert.equal(await page.getByLabel('Strategy').inputValue(), 'v2')
+  await page.getByLabel('Strategy').selectOption('v3')
   const analyze = page.getByRole('button', { name: 'Analyze meeting' })
   assert.equal(await analyze.isDisabled(), true)
   assert.equal(requests, 0)
@@ -162,4 +167,29 @@ test('live v3 requires consent, reports a provider error, and recovers with mock
     await page.evaluate(() => JSON.stringify(localStorage).includes('local-mock-token')),
     false,
   )
+})
+
+test('the production CSP blocks inline script and transcript text is rendered literally', async (t) => {
+  const page = await withBrowser(t)
+  await page.goto(url)
+  await page.getByRole('button', { name: 'I am 13 or older' }).click()
+  const blocked = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        document.addEventListener('securitypolicyviolation', (event) => resolve(event.blockedURI), {
+          once: true,
+        })
+        const script = document.createElement('script')
+        script.textContent = 'window.untrustedInlineScript = true'
+        document.body.append(script)
+        setTimeout(() => resolve('no violation reported'), 1000)
+      }),
+  )
+  assert.equal(await blocked, 'inline')
+  assert.equal(await page.evaluate(() => window.untrustedInlineScript), undefined)
+  const source = '<img src=x onerror="window.transcriptExecuted = true">'
+  await page.getByLabel('Meeting notes').fill(source)
+  await page.getByRole('button', { name: 'Read', exact: true }).click()
+  await page.locator('.source-turns').getByText(source, { exact: true }).waitFor()
+  assert.equal(await page.locator('.source-turns img').count(), 0)
 })

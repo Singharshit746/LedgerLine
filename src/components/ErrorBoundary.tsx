@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
@@ -11,12 +11,8 @@ interface State {
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { message: '' }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { message: error.message || 'Unexpected error' }
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    if (import.meta.env.DEV) console.error(error, info.componentStack)
+  static getDerivedStateFromError(): State {
+    return { message: 'An unexpected error interrupted the workspace.' }
   }
 
   render() {

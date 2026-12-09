@@ -10,9 +10,9 @@ export interface ExportScope {
 
 const markdown = (value: string) =>
   value
-    .replaceAll(String.fromCharCode(96), '\\' + String.fromCharCode(96))
     .replace(/[\r\n]+/g, ' ')
     .replace(/([\\#*_{}[\]()<>|!~+$])/g, '\\$1')
+    .replaceAll(String.fromCharCode(96), '\\' + String.fromCharCode(96))
 const calendarText = (value: string) =>
   value
     .replaceAll('\\', '\\\\')
@@ -89,8 +89,14 @@ export function exportLedger(
         .join('\r\n') + '\r\n'
     )
   if (format === 'ics') {
+    const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(run.at)
+      ? run.at.replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+      : null
     const events = rows.flatMap(({ original, value }) => {
       if (
+        !timestamp ||
+        !/^[a-z0-9_-]+$/i.test(run.id) ||
+        !/^[a-z0-9_-]+$/i.test(original.id) ||
         original.kind !== 'action' ||
         original.commitment !== 'confirmed' ||
         value.status !== 'approved' ||
@@ -101,7 +107,7 @@ export function exportLedger(
       return [
         'BEGIN:VEVENT',
         'UID:' + run.id + '-' + original.id + '@ledgerline.local',
-        'DTSTAMP:' + run.at.replace(/[-:]/g, '').replace(/\.\d{3}/, ''),
+        'DTSTAMP:' + timestamp,
         'DTSTART;VALUE=DATE:' + value.deadline.replaceAll('-', ''),
         'SUMMARY:' + calendarText(value.text),
         'DESCRIPTION:' +
