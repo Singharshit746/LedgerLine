@@ -29,3 +29,6 @@ secrets.*
 *.njsproj
 *.sln
 *.sw?
+
+# Local live experiment artifacts
+/benchmark-runs/

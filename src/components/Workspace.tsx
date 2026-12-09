@@ -630,8 +630,11 @@ function stepStatus(step: TraceStep, demo: boolean, trace: PipelineTrace): strin
   if (demo) bits.push('Pre-computed')
   else if (step.model || trace.model) bits.push(step.model || trace.model || 'Live')
   if (typeof step.latencyMs === 'number') bits.push(`${step.latencyMs} ms`)
-  if (step.schemaValid === true) bits.push('Schema valid')
-  if (step.schemaValid === false) bits.push('Schema invalid')
+  if (step.rawSchemaValid === true) bits.push('Raw schema valid')
+  if (step.rawSchemaValid === false) bits.push('Raw schema invalid')
+  if (step.schemaValid !== undefined) {
+    bits.push(step.schemaValid ? 'Output schema valid' : 'Output schema invalid')
+  }
   return bits.join(' · ')
 }
 

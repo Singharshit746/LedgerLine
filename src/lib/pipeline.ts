@@ -11,11 +11,12 @@ import {
 } from '../data/prompts.ts'
 import { matchSample } from '../data/samples.ts'
 import type { ApiSettings, PipelineResult, PipelineTrace, RunRecord } from '../types.ts'
-import { completeChat, resolveApiSettings } from './api.ts'
+import { completeChat, resolveApiSettings, type ChatCompletion, type ChatTurn } from './api.ts'
 import { MAX_PARTICIPANTS_CHARS, MAX_TRANSCRIPT_CHARS } from './limits.ts'
 import { describeMeetingDate } from './dates.ts'
 import { diffPipeline } from './grounding.ts'
-import { coercePipelineResult, extractJsonObject, isSchemaValid } from './json.ts'
+import { isSchemaValid, parseModelJson } from './json.ts'
+import { verifyEvidence } from './evidence.ts'
 import { demoTrace, emptyTrace, patchTrace } from './trace.ts'
 
 interface RunInput {
@@ -24,6 +25,7 @@ interface RunInput {
   meetingDate: string
   version: import('../types.ts').PromptVersion
   settings: ApiSettings
+  onModelResponse?: (step: 'extract' | 'ground', response: ChatCompletion) => void
   onStatus?: (message: string) => void
   onTrace?: (trace: PipelineTrace) => void
 }
@@ -43,10 +45,6 @@ function promptContext(input: {
     transcript: input.transcript.trim(),
     extractionJson: input.extractionJson,
   }
-}
-
-function parseModelJson(raw: string) {
-  return coercePipelineResult(extractJsonObject(raw))
 }
 
 function cloneResult(result: PipelineResult): PipelineResult {
@@ -106,35 +104,16 @@ export async function runPipeline(input: RunInput): Promise<RunRecord> {
 
   if ((sample || preset) && !userTypedKey) {
     const id = sample?.id ?? preset?.id ?? ''
-    const demo = sample ? getDemoOutput(sample.id, input.version) : getEdgeDemo(id, input.version)
-    if (!demo) {
-      throw new Error('No pre-computed sample output is stored for this transcript.')
-    }
-    const result = cloneResult(demo)
-    const schemaValid = isSchemaValid(result)
-    const prior =
-      input.version === 'v2'
-        ? sample
-          ? getDemoOutput(sample.id, 'v1')
-          : getEdgeDemo(id, 'v1')
-        : undefined
-    const changes = input.version === 'v2' && prior ? diffPipeline(prior, result) : []
-    const trace = demoTrace(input.version, schemaValid)
-    input.onTrace?.(trace)
+    const record = makeDemoRecord(
+      id,
+      input.version,
+      input.meetingDate,
+      sample ? 'sample' : 'preset',
+    )
+    if (!record) throw new Error('No pre-computed output is stored for this transcript.')
+    input.onTrace?.(record.meta.trace)
     input.onStatus?.('')
-    return {
-      result,
-      meta: {
-        version: input.version,
-        source: 'demo',
-        meetingDate: input.meetingDate,
-        sampleId: sample?.id,
-        presetId: preset?.id,
-        schemaValid,
-        trace,
-        changes,
-      },
-    }
+    return record
   }
 
   return runLive({ ...input, transcript, participants }, sample?.id, preset?.id)
@@ -153,153 +132,88 @@ async function runLive(
   })
   let trace = emptyTrace(input.version, 'live', settings.model)
   const started = performance.now()
-  input.onTrace?.(patchTrace(trace, 'extract', { status: 'running', model: settings.model }))
-
-  if (input.version === 'v1') {
-    input.onStatus?.('Running v1 single-pass extraction…')
+  async function runStep(id: 'extract' | 'ground', messages: ChatTurn[]) {
     const stepStart = performance.now()
+    trace = patchTrace(trace, id, { status: 'running', model: settings.model })
+    input.onTrace?.(trace)
+    let received = false
     try {
-      const raw = await completeChat(settings, [
-        { role: 'system', content: V1_SYSTEM },
-        { role: 'user', content: fillPrompt(V1_USER_TEMPLATE, ctx) },
-      ])
-      const result = parseModelJson(raw)
-      const schemaValid = isSchemaValid(result)
-      trace = patchTrace(trace, 'extract', {
+      const response = await completeChat(settings, messages)
+      received = true
+      input.onModelResponse?.(id, response)
+      const parsed = parseModelJson(response.text)
+      trace = patchTrace(trace, id, {
         status: 'done',
         latencyMs: elapsed(stepStart),
-        schemaValid,
-        model: settings.model,
+        rawSchemaValid: parsed.rawSchemaValid,
+        schemaValid: isSchemaValid(parsed.result),
       })
-      trace = {
-        ...trace,
-        totalMs: elapsed(started),
-        source: 'live',
-        model: settings.model,
-        schemaValid,
-      }
-      input.onTrace?.(trace)
-      return {
-        result,
-        meta: {
-          version: 'v1',
-          source: 'live',
-          model: settings.model,
-          meetingDate: input.meetingDate,
-          sampleId,
-          presetId,
-          schemaValid,
-          trace,
-          changes: [],
-        },
-      }
+      return parsed.result
     } catch (error) {
-      trace = patchTrace(trace, 'extract', { status: 'error', latencyMs: elapsed(stepStart) })
+      trace = patchTrace(trace, id, {
+        status: 'error',
+        latencyMs: elapsed(stepStart),
+        rawSchemaValid: received ? false : undefined,
+      })
       input.onTrace?.(trace)
       throw error
     }
   }
 
-  input.onStatus?.('Step 1 of 2: structured extraction…')
-  const extractStart = performance.now()
-  let step1: PipelineResult
-  try {
-    const step1Raw = await completeChat(settings, [
-      { role: 'system', content: V2_STEP1_SYSTEM },
-      { role: 'user', content: fillPrompt(V2_STEP1_USER_TEMPLATE, ctx) },
-    ])
-    step1 = parseModelJson(step1Raw)
-  } catch (error) {
-    trace = patchTrace(trace, 'extract', { status: 'error', latencyMs: elapsed(extractStart) })
-    input.onTrace?.(trace)
-    throw error
+  input.onStatus?.(
+    input.version === 'v1'
+      ? 'Running v1 single-pass extraction?'
+      : 'Step 1 of 2: structured extraction?',
+  )
+  const baseline = input.version === 'v1'
+  const step1 = await runStep('extract', [
+    { role: 'system', content: baseline ? V1_SYSTEM : V2_STEP1_SYSTEM },
+    {
+      role: 'user',
+      content: fillPrompt(baseline ? V1_USER_TEMPLATE : V2_STEP1_USER_TEMPLATE, ctx),
+    },
+  ])
+  let extraction = step1
+  if (!baseline) {
+    input.onStatus?.('Step 2 of 2: transcript grounding audit?')
+    try {
+      extraction = await runStep('ground', [
+        { role: 'system', content: V2_STEP2_SYSTEM },
+        {
+          role: 'user',
+          content: fillPrompt(V2_STEP2_USER_TEMPLATE, {
+            ...ctx,
+            extractionJson: JSON.stringify(step1, null, 2),
+          }),
+        },
+      ])
+      extraction.grounding_audit.applied = true
+    } catch {
+      extraction.grounding_audit.applied = false
+      extraction.grounding_audit.notes.unshift(
+        'Step 2 did not complete. Showing Step 1 after local evidence checks. Review owners and dates before use.',
+      )
+    }
+  } else {
+    extraction.grounding_audit.applied = false
   }
-  const extractValid = isSchemaValid(step1)
-  trace = patchTrace(trace, 'extract', {
-    status: 'done',
-    latencyMs: elapsed(extractStart),
-    schemaValid: extractValid,
-    model: settings.model,
-  })
-  trace = patchTrace(trace, 'ground', { status: 'running', model: settings.model })
-  input.onTrace?.(trace)
 
-  input.onStatus?.('Step 2 of 2: transcript grounding audit…')
-  const groundStart = performance.now()
-  try {
-    const step2Raw = await completeChat(settings, [
-      { role: 'system', content: V2_STEP2_SYSTEM },
-      {
-        role: 'user',
-        content: fillPrompt(V2_STEP2_USER_TEMPLATE, {
-          ...ctx,
-          extractionJson: JSON.stringify(step1, null, 2),
-        }),
-      },
-    ])
-    const step2 = parseModelJson(step2Raw)
-    if (!step2.grounding_audit.applied) {
-      step2.grounding_audit.applied = true
-    }
-    const schemaValid = isSchemaValid(step2)
-    trace = patchTrace(trace, 'ground', {
-      status: 'done',
-      latencyMs: elapsed(groundStart),
-      schemaValid,
-      model: settings.model,
-    })
-    trace = {
-      ...trace,
-      totalMs: elapsed(started),
+  const result = verifyEvidence(extraction, input.transcript, input.meetingDate, !baseline)
+  const schemaValid = isSchemaValid(result)
+  trace = { ...trace, totalMs: elapsed(started), schemaValid }
+  input.onTrace?.(trace)
+  return {
+    result,
+    meta: {
+      version: input.version,
       source: 'live',
       model: settings.model,
+      meetingDate: input.meetingDate,
+      sampleId,
+      presetId,
       schemaValid,
-    }
-    input.onTrace?.(trace)
-    return {
-      result: step2,
-      meta: {
-        version: 'v2',
-        source: 'live',
-        model: settings.model,
-        meetingDate: input.meetingDate,
-        sampleId,
-        presetId,
-        schemaValid,
-        trace,
-        changes: diffPipeline(step1, step2),
-      },
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Verification step failed.'
-    step1.grounding_audit.applied = false
-    step1.grounding_audit.notes = [
-      `Step 2 did not complete (${message}). Showing Step 1 extraction only. Review owners and dates before use.`,
-      ...step1.grounding_audit.notes,
-    ]
-    trace = patchTrace(trace, 'ground', { status: 'error', latencyMs: elapsed(groundStart) })
-    const schemaValid = isSchemaValid(step1)
-    trace = {
-      ...trace,
-      totalMs: elapsed(started),
-      source: 'live',
-      model: settings.model,
-      schemaValid,
-    }
-    input.onTrace?.(trace)
-    return {
-      result: step1,
-      meta: {
-        version: 'v2',
-        source: 'live',
-        model: settings.model,
-        meetingDate: input.meetingDate,
-        sampleId,
-        presetId,
-        schemaValid,
-        trace,
-        changes: [],
-      },
-    }
+      trace,
+      changes: diffPipeline(step1, result),
+    },
   }
 }

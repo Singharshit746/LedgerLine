@@ -18,8 +18,7 @@ export function Evaluation() {
         <p className="section-copy">
           Each built-in transcript is scored twice: v1 Baseline and v2 Chained + grounding. Figures
           compare stored Sample Dataset Output (Pre-computed) with a human gold list. They are not
-          live-model scores. If you add an API key, re-score the live JSON against the gold lists
-          below.
+          live-model scores. The benchmark command can run the same cases live with an API key.
         </p>
       </div>
 

@@ -71,6 +71,7 @@ export interface TraceStep {
   label: string
   status: TraceStepStatus
   latencyMs?: number
+  rawSchemaValid?: boolean
   schemaValid?: boolean
   model?: string
 }
