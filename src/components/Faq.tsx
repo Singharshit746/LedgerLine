@@ -3,19 +3,19 @@ import { TEAM } from '../data/team.ts'
 const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: 'What is Ledgerline?',
-    a: 'Ledgerline is coursework for the Bennett University Prompt Engineering Mini-Project. It extracts confirmed decisions and action items from a meeting transcript, then shows how prompt version v1 compares with chained version v2.',
+    a: 'Ledgerline organizes meeting decisions, action items and unresolved questions into a reviewable ledger linked to the original notes.',
   },
   {
     q: 'Does the site send my notes to a model when I open it?',
-    a: 'No. The three built-in samples and the edge-case presets return Sample Dataset Output (Pre-computed) in the browser. A transcript leaves the device only if you paste an API key and run a custom transcript.',
+    a: 'No. Offline demos return stored output in the browser. Live analysis and experiments require provider settings and consent for each run.',
   },
   {
     q: 'Are the sample minutes written by a live model?',
-    a: 'No. The sample meetings, gold action lists, and stored v1/v2 outputs are course fixtures labelled by the project team. Live model text is optional, labelled when it runs, and is not the copy on this website.',
+    a: 'The v1/v2 demo outputs are precomputed fixtures. Live and stored results carry separate source labels in the ledger and experiment lab.',
   },
   {
-    q: 'What is the difference between v1 and v2?',
-    a: 'v1 is a single-pass extraction prompt. v2 runs structured extraction, then a grounding audit that keeps only items with a verbatim quote. The workspace Generate control runs v1 or v2. v3 is inspectable on the Architecture section.',
+    q: 'How do the strategies compare?',
+    a: 'v1 uses one model call. v2 adds a transcript audit. Live v3 checks each claim and field, attaches source spans and reconciles repeated claims. The lab also supports the original v0 text baseline.',
   },
   {
     q: 'Who wrote Ledgerline?',
@@ -32,9 +32,9 @@ export function Faq() {
     <section className="section" id="faq" aria-labelledby="faq-title">
       <div className="wrap">
         <p className="kicker">Questions</p>
-        <h2 id="faq-title">How the prototype is meant to be read.</h2>
+        <h2 id="faq-title">Using Ledgerline</h2>
         <p className="section-copy">
-          Short answers for evaluators. The longer limits sit in Evaluation.
+          See Evaluation for the fixture rubric and reliability limits.
         </p>
         <dl className="faq-list">
           {FAQ_ITEMS.map((item) => (

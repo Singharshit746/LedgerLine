@@ -16,14 +16,12 @@ export function AgeGate({
       {status === 'blocked' ? (
         <p className="section-copy">
           Ledgerline does not collect personal information from children under {MIN_AGE}. The
-          workspace is closed on this device. Architecture and evaluation stay readable. There is no
-          account signup in this prototype.
+          workspace stays closed for this session. You can still read the evaluation and help pages.
         </p>
       ) : (
         <p className="section-copy">
-          There is no signup form. This confirmation is the age gate that would sit on signup. The
-          workspace can take a transcript, names, and an optional API key, so it stays closed until
-          you confirm you are at least {MIN_AGE}.
+          You can use the workspace after confirming your age. Use synthetic notes for demos and
+          send meeting content to a model provider only with permission.
         </p>
       )}
       {status === 'unknown' ? (

@@ -195,6 +195,50 @@ function stableId(kind: ClaimKind, text: string, evidence: EvidenceSpan[]): stri
   return 'claim-' + (hash >>> 0).toString(36)
 }
 
+function attestsOwner(
+  owner: string,
+  evidence: EvidenceSpan[],
+  segments: TranscriptSegment[],
+): boolean {
+  const target = normalized(owner)
+  const first = target.split(' ')[0]
+  const uniqueFirst =
+    new Set(
+      segments
+        .map(({ speaker }) => normalized(speaker))
+        .filter((name) => name.includes(' ') && name.split(' ')[0] === first),
+    ).size <= 1
+  return evidence.some(({ speaker, quote }) => {
+    const speakerName = normalized(speaker)
+    if (/\b(?:maybe|only a suggestion|as backup|if needed|won't|will not|cannot)\b/i.test(quote))
+      return false
+    if (
+      (speakerName === target || (uniqueFirst && speakerName === first)) &&
+      /\b(?:I\s+(?:will|shall|can|accept|agree|own)|I['?]ll|we\s+will)\b/i.test(quote)
+    )
+      return true
+    const words = normalized(quote)
+    const joint = /^(.+?) (?:will|own|are assigned to|are responsible for)\b/.exec(words)
+    if (joint?.[1].includes(' and ') && !/\b(?:not|maybe|whether)\b/.test(words)) {
+      if (
+        joint[1]
+          .split(' and ')
+          .some((person) => person === target || (uniqueFirst && person === first))
+      )
+        return true
+    }
+    return [target, ...(uniqueFirst ? [first] : [])].some(
+      (name) =>
+        [' will ', ' owns ', ' is assigned to ', ' is responsible for '].some((assignment) =>
+          (' ' + words + ' ').includes(' ' + name + assignment),
+        ) &&
+        ![' not ', ' maybe ', ' whether '].some((modifier) =>
+          (' ' + words + ' ').includes(modifier),
+        ),
+    )
+  })
+}
+
 export function buildClaims(
   rows: Candidate[],
   audits: Audit[] | undefined,
@@ -242,13 +286,25 @@ export function buildClaims(
     ) {
       deadline.date = ''
       deadline.endDate = ''
+      deadline.time = ''
       deadline.state =
         row.commitment === 'conditional' || row.condition ? 'conditional' : 'unresolved'
       warnings.push(
         'The spoken deadline remains visible. There is no verified firm calendar deadline.',
       )
     }
-    const supportedOwners = verdict('owner') === 'supported' ? owners : []
+    const ownerEvidence = fields.find((field) => field.name === 'owner')?.evidence ?? []
+    const supportedOwners =
+      verdict('owner') === 'supported'
+        ? owners.filter((owner) => attestsOwner(owner, ownerEvidence, segments))
+        : []
+    if (owners.length !== supportedOwners.length) {
+      const check = fields.find((field) => field.name === 'owner')
+      if (check?.verdict === 'supported') {
+        check.verdict = 'uncertain'
+        check.reason += ' Local attribution could not confirm each proposed owner.'
+      }
+    }
     if (owners.length > supportedOwners.length)
       warnings.push('Review the proposed owner or retain Unassigned.')
     if (row.evidence.length > evidence.length)
