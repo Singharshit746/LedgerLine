@@ -1,0 +1,4 @@
+export const MAX_TRANSCRIPT_CHARS = 50_000
+export const MAX_PARTICIPANTS_CHARS = 2_000
+export const MAX_MODEL_CHARS = 80
+export const MAX_BASE_URL_CHARS = 200
