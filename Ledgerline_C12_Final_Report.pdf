@@ -1,0 +1,964 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/PageMode /UseNone
+/Pages 2 0 R
+/Type /Catalog
+>>
+endobj
+2 0 obj
+<<
+/Count 7
+/Kids [ 3 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 22 0 R ]
+/Type /Pages
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 2751
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.105882 .262745 .196078 rg
+.847059 .878431 .854902 RG
+n 54 43 m 541.2756 43 l S
+.25098 .337255 .290196 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 28 Tm (Prompt Engineering Mini-Project) Tj T* ET
+BT 1 0 0 1 536.2716 28 Tm (1) Tj T* ET
+q
+1 0 0 1 60 706.8898 cm
+Q
+q
+1 0 0 1 60 693.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (BENNETT UNIVERSITY) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 671.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 4.4 Tm /F1 10.6 Tf 15 TL (B.Tech, Semester 5 - Prompt Engineering Mini-Project) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 637.8898 cm
+Q
+q
+1 0 0 1 60 635.3898 cm
+q
+1.5 w
+1 J
+.105882 .262745 .196078 RG
+n 0 0 m 475.2756 0 l S
+Q
+Q
+q
+1 0 0 1 60 571.3898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 5 Tm /F2 37 Tf 42 TL (Ledgerline) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 536.3898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 6 Tm /F1 19 Tf 25 TL (Meeting Notes to Action Items) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 510.3898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (FINAL PROJECT REPORT / PROBLEM C12) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 475.3898 cm
+Q
+q
+1 0 0 1 60 335.5898 cm
+q
+.105882 .262745 .196078 rg
+n 0 139.8 487 -27 re f*
+.945098 .964706 .94902 rg
+n 0 112.8 487 -28.2 re f*
+1 1 1 rg
+n 0 84.6 487 -28.2 re f*
+.945098 .964706 .94902 rg
+n 0 56.4 487 -28.2 re f*
+1 1 1 rg
+n 0 28.2 487 -28.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 120.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Team member) Tj T* ET
+Q
+Q
+q
+1 0 0 1 315 120.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Enrollment number) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Harshit Singh) Tj T* ET
+Q
+Q
+q
+1 0 0 1 315 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (S24CSEU0731) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Aditi Bhutani) Tj T* ET
+Q
+Q
+q
+1 0 0 1 315 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (S24CSEU2422) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Aditya Bhatt) Tj T* ET
+Q
+Q
+q
+1 0 0 1 315 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (S24CSEU1045) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Krishna Solanki) Tj T* ET
+Q
+Q
+q
+1 0 0 1 315 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (S24CSEU0044) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.847059 .878431 .854902 RG
+.6 w
+n 0 0 m 487 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 60 325.5898 cm
+Q
+q
+1 0 0 1 60 305.5898 cm
+Q
+q
+1 0 0 1 60 290.5898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 4.4 Tm /F1 10.6 Tf 15 TL (Academic year 2026) Tj T* ET
+Q
+Q
+ 
+
+endstream
+endobj
+5 0 obj
+<<
+/F1 6 0 R
+/F2 7 0 R
+/F3 8 0 R
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Oblique
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/Contents 10 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+10 0 obj
+<<
+/Length 4380
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.105882 .262745 .196078 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 803.8898 Tm (LEDGERLINE  /  C12) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 468.2496 803.8898 Tm (Bennett University) Tj T* ET
+.847059 .878431 .854902 RG
+n 54 795.8898 m 541.2756 795.8898 l S
+.847059 .878431 .854902 RG
+n 54 43 m 541.2756 43 l S
+.25098 .337255 .290196 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 28 Tm (Prompt Engineering Mini-Project) Tj T* ET
+BT 1 0 0 1 536.2716 28 Tm (2) Tj T* ET
+q
+1 0 0 1 60 758.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (FRONT MATTER) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 724.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 22 Tf 26 TL (Abstract) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 637.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 64.4 Tm /F1 10.6 Tf 15 TL (Ledgerline turns English meeting transcripts into decisions, action items and ambiguities. Each action) Tj T* (records a task, an owner or Unassigned, a deadline or TBD, and a supporting quotation. The) Tj T* (application compares one structured model call \(v1\) with a two-stage extraction and transcript audit) Tj T* (\(v2\). Local checks verify quotation spans and assess evidence for v2 action fields before a reviewer) Tj T* (signs off.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 553.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 64.4 Tm /F1 10.6 Tf 15 TL (We evaluated six precomputed outputs across three synthetic meetings containing 14 annotated) Tj T* (actions. Both strategies recovered all annotated tasks under the matching rubric. The v1 fixture) Tj T* (hallucination rates ranged from 54.5% to 60.0%, while the three v2 fixtures recorded 0%. These) Tj T* (results describe the stored examples. Automated tests also exercised the live pipeline using mocked) Tj T* (provider responses.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 527.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (Acknowledgements) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 476.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 34.4 Tm /F1 10.6 Tf 15 TL (The Bennett University Prompt Engineering course handout defined C12 and the report structure.) Tj T* (The open-source and research references below acknowledge the materials used to describe the) Tj T* (implementation and its context.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 450.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (Contents) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 276.8898 cm
+q
+.105882 .262745 .196078 rg
+n 0 168 487 -27 re f*
+.945098 .964706 .94902 rg
+n 0 141 487 -28.2 re f*
+1 1 1 rg
+n 0 112.8 487 -28.2 re f*
+.945098 .964706 .94902 rg
+n 0 84.6 487 -28.2 re f*
+1 1 1 rg
+n 0 56.4 487 -28.2 re f*
+.945098 .964706 .94902 rg
+n 0 28.2 487 -28.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 149 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Section) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 149 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Page) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 120.8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (1. Introduction / 2. Problem and domain analysis / 3. Existing solutions and literature) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 120.8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (3) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (4. Prompt and solution design / 5. Prompt development and implementation) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (4) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (6. Evaluation and testing / 7. Results and discussion) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (5) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (8. Responsible AI and impact / 9. Conclusion and future scope / References) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (6) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Appendices A-C. Example output, reproduction and contributions) Tj T* ET
+Q
+Q
+q
+1 0 0 1 446 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (7) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.847059 .878431 .854902 RG
+.6 w
+n 0 0 m 487 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 60 266.8898 cm
+Q
+ 
+
+endstream
+endobj
+11 0 obj
+<<
+/Contents 12 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+12 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1845
+>>
+stream
+Gatm;gN)%,&:O:Sm%`=?)3LXAkqNu3c&C-,Pj(O^%kn;eLe3*t5g.=%pFJjt;VJ'*M<u0R\F&tUfl]t%r5R]6?5#J+e!!"*MA'03-r-P%ei0s>?UXEp[TFdh-!<!!B,&>.Cbf@Z/MFu)KU1T9,[0gnYT<JTB.5DZdqH!giio<'S(3F`X7nQVr`Tms+aP1W^X;lcXaffsYm"dYV:d%bdUdSOoU434H;>Wj\sLts^HW>L/^jH*[\RRk?_l-fT<iW"8a-,r$dIhYQa9FbNE$rEo3"!><V57""f0W-Vc\XCa_ZS'd<%EFAr'TqS02W8bg&6UR7ZSo>ANNDdn5s!950YDl*\t))Z*lPmS?2/4J-4>--cueVFT7P?6!io':R5_SX4V]KC`f;#I(!TFNjTGmD"&JkL6p+eU*17FM5T\WP0YV'n&XRAs*=OYI(d9BQLA95,U3+--&%ob;>6AQ8h6,1OMsnkMJ=e;6Mn?*+ct8=\ubsU37f(6-crne=Q62]ldjD?>?L9\<eJ>QI9i_G04a.oN#Xl>D6>YXmf;j#O/1K\T4q3>u>*+A"9LQe\RYH.lkSS+B:t[BnQ[D4>77^)ZW$qoiBKV7p**VgIg%m*-oH*Zr`_[jef2GB0eUhmt.&B,*)<N/%L9hP1m;)QE\B`>d>'.'?a39U)R7"dT->lM5%6&3OjV9V%#Zs[j:p^$ni."29&Vf.K1<XbLp^BpkbM8di[]<H3+se2@"\S80BI#])!Rkb9*t>&L%cK0'%amFP[((X[Ul9l^QHeg))p4F\#eoV[+tE)A2:)5`Rh62[LsZ]9:5VJp)"46=qA7<]Cu6fn1R-$EPAP/X4!WJnno2A\3W-,:dhf\F.I1-kTcdq[iWJa;ZEU2C<@EaS4jb4O5(\oTQWXdcAeJs)!fC%T$SK":\^,[<Kca1BHEZA0qRI;E@m=W2OiD6CdrU7Z8pQ<o:-079\3"Un&!^@/*Q@>n&;)+;V2VRI;Zf[R4LoqI!EeBc(a7#oIp+lG5f3i&`V6>o;K,ZpaP`#BGBrfPR;`Lt*GUff6Vb'b3WQ`).Pt_$..,<ILpjf!MU7kYs?Y$2%4^4?RtmS-tGbIW&4R@uA&`%7m9F"n:8:/TA6g!CZQZ;lanOWd@lf<C($]&SeQ#%`[HBGd.MXPf%,a!ts22?CV1J)J>,R/HH$(CZS):)th"bi@'p@3Q?lQV@m&W(l6s=k9)$N8j3P)]U'a^gVY7D@jFoO<@rG%^>llko7Icj""g@-2;3kAee%BpE<&A!s"WY]AR&V*cMs9p+aUs\\(>#2J8Fl#[7t/4LC&qS?D&"[Qe]sT^m=&i,0VN;NYlkNdkY5.dV/,WHo+!e0:P'B+0?TqH6V:Tog;ZV:`%1f@Wp=a_]8PUG^N,kcn3:Dl.0oc6eXJafeI(QegOr]ck#NPL=9,3d(td"VB6p[!&BTH2:h2[-MTV4,5er_/;^N00c?[DWC4q9!"U<\P1L.8*;HLKJM,Lg/Oh];%,_,3<MLLN'd*[!@V:?X(]\%Pqpfi"_iSmoQeY0coT$_EX0)`27\8PFHu4jUfU!6FChW*^Z(4Nd&he_Y:"bTVo^;C-[LP^@!WLfIY?u3AN\43<XPH<;I1q0U7;`ROf6'2GT9@M4^%0B.*"(:pJfKsVf(AOL#7l/Rju`.*]>^EE]u-DZYVRK=jCebo%KYAP7OD3h7&Y*u9ukKK61Depaa^cFd?gj]pq!@TJ-c!(E=%;#[eN>".:gDXi-uaPptg!T7.Hp#.>U(N(p:!nJ:!ui5WnBPK$hZB22-lPhR7";^3uH!5+PlH-58_4^`.iefP7u<`i3IX+`=`,GMR@&cL7III?,,Sp]kW+GF&~>
+endstream
+endobj
+13 0 obj
+<<
+/Contents 14 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+14 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2207
+>>
+stream
+Gatm<gN)%,&:O:Sm%`<t=V@GSl7l#_e/c"m@l7&QahST9+m(?V.,4^sScu'^CU816CMZWhYm['b]6dQb`HW^.DdF(T32[jI8gk9.?W*%V.F#&02F!+_Ga)ck+u'jsF@8t]*QOA&bj*D*&N'/2i[F+ni,[6`+/P4@_^N^*\678Uea2,hfuL/:he#8@&A:fVG;T=doC';6]Rq8Hkr=Sh3ZT:]rD?R[EfU.#oL9_!h8=fk-qbrXBM),[ajOULs.aZS$i9YtXQ&VAVP@Ou`2=jnPL4W)Xe>"[1lr1XQf=39,XsN>8&O:RN.@=``dho]=mmMB;hTdO0Ql&.RT1kD.:mV/U0i&>06$lJb2"do]B-pb[ZZTY7acq0^7K26)TOZPA`8l!M&ZD%:3L/>g#tWb6f.k=gRmANR*RtETs$]M3qarLs5Qn"@Z%F7fHDK?"kgJ#SZXJH.'$ELh[UKloHcStGf9dr;jpGE6;5HK>(1r::"'[*knp35j1hM/G""IJXT2//2+T1/[Z:^`,Wq70Gk`Rs1M4bh,tD#7ouBkHrnMk?-*[uJkQnX&-DP*._(lPDcL+O@6o<SO+cD*3:?(;QmGpl&$[DeQ^YSTpe[-L<FmJPj=Z8<jQibhMeTdN0$*[)a/<_7Wr6+I]3(5/`U#LpM6Z\heoYIIq!_$Df\b2j^U#W\GQ-G;+gjn[E.4kqE5+Ko@,:dC3*fNuGa-C$USYA45es+?E<=<MSXmoB?LJs_5BX8nWftB0sn&HeCM0YZ4AAfO\G.L8D2RF'<m8Uu&;Q_mB-0n6oj/lM30A!u=(==L4BTJ3Y.l-Z*:YM\KXRZX;FLBfiqqS-_7c0:d"nG-`@aPSB30)!+_Jg@>Rs(JGrH5gdIsooVA=@AAkS-9gK.e8b'k58GdjLU3BJlHRgMr?\9p.%]_YqK@h2$M0j9etT;A[,Rnf`0q#)&PsQ1qN4`k"N%98'OJ_-+q4._k?S>Jqo4Xq[s&$XGr<'\I)Af2(5O_>TZ18mg<kN3l,eMon@F2,^oGDJ_[lVC<Q7B82k7FHA4Vhc7ho]e5OS'G(6b?9=fg@tQUcVeoAR#Gu`M3:$*7#fqP+*F@7=V732eS(bBM_#=MP?i":C#_2%79FRc8D'nrpkDpu/XOoJa8%6q:;=AoVWkP6OW$\$[%-o=+999O;H!^;*@%7C&\[J.K(JE)`ce>@]5F"0Re^gi3(Ha#p;n(9Y`UpL70]GoOWt%D?M\aHeS@#bX&=('a,l;eX!IlIb#$n%XK<uVO;H<.kFjd[R2=K9DPbm.q$%YMJ^UBSh=K"Og;H6qq0KEAFX&[gHY2FA\lV*&_`'00DmO3RIHUl32(sNaTaF)0cA?Z_F1Ru8L$eUd#%B[*-Ep:B_]/<CfQ#fAoD+^&I^EqW\5+.f?C&0U\ol@l/lLbD%r""9Q$-n7YW1n/hTKX""C^S.Rj<8<1g5JR0UHM-,FimXAqK:tC][`)K:\<D[W&="0S_hk+UT]fN8GI*8L7`_3lToldI'`']IYJ+[U+W$=[Oe9'f1MNFHda>04j+-pc0h'q7Ra<$""aq%R2TX/mC]/u[EA=YEs'6!8mSASU!3.ZJPkZ2U1fb_@<"V(Z[7tHcDs-edhh;D6+*R/BpJ.q?<SF!b:nTo4?R5Sll-uXQHH-U=+0SN?G&E3O6D4O8,q&[Q32d]l,9`1qGqd<$p0;tp7S)WN#.!LXiRp[MibW*;)2MI>'@-?pU?:O[CY^M,_pe=ShT,r3dld6W`EdL4I33@bNk(J@Vad.5eHs&D$XlnRrf(>m\W7V?mI1*Gqoh)W8PV`=U"!'&37.Mql!W2nTj:.NOfT^\Z<tl&/V3tV?8\>6#K)4#mrs@/"ZP$+I):S3A':RPLb4,oU'4)2l_1F3M?,He<TI;Kr/jYWVuF9ro"bnCXLWo5)8re;k&2Zg.F;t-?'TJo'?.tqQU[1%`V&2.TrcsECUt>6+%*l7[SigPhWgm/9HmlqGj!="c2(Yj6<sMl4tkQiPX'S/`g<#DFJuWdRo2fL/8?.hGE%$bcONSQel%SU>(#Tap4,t??GTMclOZ$Er^iYRnZ:PN$s1BYsc6-lK5KWGf?^7le=p#!WZIVl\-hPnsqE^5\PdqPKV@(*)[-,\87h$GI'HudfCu\Pr_CLgW*`23M.N4=^*]!g+nk:(QL1hL7jl*>28aA7t-iU]PlXFiTR4bMHSH?"!0W9$D%+tqYg\o~>
+endstream
+endobj
+15 0 obj
+<<
+/Contents 16 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+16 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2359
+>>
+stream
+GauHNfll+.&:O:SbY-9%HXqm.nsID\Emcd=PkGt=+UKk00E<LiJ);,?U?oCaP+#Bm@Tas1GF".1K^/VcHj/qNf`8[P_m@qq"<l!U&B%l`o/CVM^[_Fjan$(V0Fb?J!A>j!5Kc?rY2#6Q$9,lso)0!0*:/Y41$!fEj`uD9)n:?<qs*A!pMYM/HOK<Oi+3K!#kLhGs(O]Y4;]dhVn!V`7JbBp$SEa7(-Y?qiS"RL]4]X:j31:+nFA,kUB'28\F;k1s7;L$pTc"-/N*;PnA6_JO4S.AE7R8oh4KRsgnZXoEP<5X=dWUB_SX@#%65@:&oEAO@.1I;=pqf[,p_YWa;+V*Uq"8,T6P&lVJ_bBV<CO5*fMB=L4-csN(SN>P.Zj]D",GhR=g&A0c<,T4X0p0?iKWoh>Ht0V"_+m`7IAh0Ra@8k_L+R%e+YZlAf#@,VWAPji1bQ`mE0[]T;IsE=cN/JeY8Tid4)n*hsP.hLU3WQ+E=rkJDVk_6,ZYcu;bD#"g0n',"@WH6nhfQ<1jokGGJr0co,UEXg$']X?J0Q5MBQdPqYj=L;aD_dTD,l4D-]bndt3R=@bVA(?R%#fphm-8r6"Dn*.Y(g(D<5\[0A.1?50OZ]:^ai0!hC>O!o:Pic%HLSTA$V.G4*mfQ@+Y+Oj5GSIj"LXM"].@$R<AcND6Rk1Bb+/d@"g=uc1E-/G$-gj>$2b0#mQuI3J]YCsMcTul).\u:V9f[_[I!1)O!Q4[34u`i;)2Y"9&c5?Y\TRO9GsS38lcXp_*iLe)lnEcjStqM;1,\GY7>9d''t,6$odn^3YVXZJN:[f@7!s=,dU*Q2,@kM$k6q1?]Zf"O[hrq?a*jB8VULK.(<;98"MTeS8)(2=q@"5a6kq24X\FAM8m'4%Y1*,?/$i'OB\RMB(3?0\A"ma=:">4/?/""b(k#^)[<eh"`e?JIP<IgA^2g%Gun1.W<O>DhMkPab!Ri\QL5l87d+Jk#]ZHP9nX<C/:Y8%MR`,c`P/:)CX`.u6!>7?K_Pu/cbZpHlS'Ro*Xt)=1r,\<DD[E:2W&.)8We.j7c!a@8,+^'a!XR=41^1D#L"pU3<V?:F,:t)4s5=<AV[^`H]bWJ38/kdY$%%V8C9rH/C7jlN<9=2.>5UU)@/>SY`jS<dcUpmF6oD!g;A+/#V*dDrWFXYlAmN9^Yhn_jjDOTflr__E2?Rt>38Dp#e)K`@#&M&-]Q0_PNqe5mi;djS`V1A;EZYHZf`DK54o;mJ@r)sY/Lj;KhX6nr5mkpht)=7Vu1(-JNj4t."@qp*8r9_MFOijeL/92<P!tD3;5(j7:^g;h^kYdI5oCH#m!QLk_O^;0Lu)"JJ%W0"m3lj+kU/baZgs&./+,)7o"a/ZL/K@)ZGD'C$K9i`1IV-/FTJF/G,*FhG4CmARf,dq[(*adsaWf,T_jpLQoNT:.bB2N^"]@fnOu*/E6WIY`SRF_BRQ,Lio<^'7u5;H91>].OZo"V9a8\$1X1bqtg]9cE_mcXRQKg[(dFpnU=)fSE9^&@-=unPO70!]H;"a(YdYNCg2Co/cEYso9\4Ss0(2PhsgZD1!pI);d4GQl9jSA6%,Z@rV8*:b1Z;Uq<M6nG5nrFl$C/:\d#OW3ia/HZ]HGDTVWlS-gpmaE1LkC_fg:*.LonRKqT<-n5=,5Ah+?XQ??8K".IicM@FdPM4#A[%%DrQFfI7c'YimI/)$HdZAG!cOtF$h*IN?M5D+^@9B?;,h`gu.Fp>T^n>a?d6MAIkUa[8a8;n1%21nr1NMs>kXZ@*(*8m"1on&HQ*k]t%l6jKD'-mV;m@)<,=DcP2m&G,q,t98Jj;/:Jf)Ya0gGFG!=!Y+,]J'_bK(hNmI*W7fUG#:e9\Gi]1M]%k+Dp&K3LHE#i!Y7g>)FuAe,5jn$HK$,(kr4QppTKG\R#?+!EQ6co>\q8[^[)@5gbYr`3>h<CSd!q,^1/N'Qf/q#+n^XQkp%BL$JmugrWZpC'?r;etQV8AA2&=7fp;7(A>nF>7h9IdelWl`3h@AR;83558g+a30<B24*6C8%GC@o@OFmRYkIqN5s[s6`Ccl.if<bNQh5-,n;g_qb-_=SBo:7\TU3$)Lp-cQNI*8f$Y,Qa$_pQoO+UK_b2Pb)\J0rSf/RFTg@f-qTd%".g("uElFQ;^F4;s:i>]#PR#.7IN`sj:Zq5Se\A/tMrj3,oS6lW$(*KU2[balAll^VDS\u%>PXkQ(.Ih1+1m"k+3?!Qch:3>B]]E@2f:!Qqs$-pW8f0t3Js]Go(=UbUHWo$50W/Bj6ipl'FMH$^GXLk<kY_X7AHpdH\L_sMR17Vs/OY$U01)hNBEup9]$3pH>pi%DKu(`JpmZl=1C[Fc!(0I^i;~>
+endstream
+endobj
+17 0 obj
+<<
+/Annots [ 18 0 R 19 0 R 20 0 R ]
+/Contents 21 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+18 0 obj
+<<
+/A <<
+/S /URI
+/Type /Action
+/URI (https\072\057\057aclanthology\056org\0572021\056naacl\055main\056472\057)
+>>
+/Border [ 0 0 0 ]
+/Rect [ 260.2976 249.1698 330.9996 261.8898 ]
+/Subtype /Link
+/Type /Annot
+>>
+endobj
+19 0 obj
+<<
+/A <<
+/S /URI
+/Type /Action
+/URI (https\072\057\057doi\056org\05710\0561145\0573491102\0563517582)
+>>
+/Border [ 0 0 0 ]
+/Rect [ 352.8144 210.1698 501.3204 222.8898 ]
+/Subtype /Link
+/Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/A <<
+/S /URI
+/Type /Action
+/URI (https\072\057\057github\056com\057Singharshit746\057LedgerLine)
+>>
+/Border [ 0 0 0 ]
+/Rect [ 74.734 186.1698 208.4636 198.8898 ]
+/Subtype /Link
+/Type /Annot
+>>
+endobj
+21 0 obj
+<<
+/Length 4603
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.105882 .262745 .196078 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 803.8898 Tm (LEDGERLINE  /  C12) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 468.2496 803.8898 Tm (Bennett University) Tj T* ET
+.847059 .878431 .854902 RG
+n 54 795.8898 m 541.2756 795.8898 l S
+.847059 .878431 .854902 RG
+n 54 43 m 541.2756 43 l S
+.25098 .337255 .290196 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 28 Tm (Prompt Engineering Mini-Project) Tj T* ET
+BT 1 0 0 1 536.2716 28 Tm (6) Tj T* ET
+q
+1 0 0 1 60 758.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (CHAPTER 8) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 724.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 22 Tf 26 TL (Responsible AI and impact) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 652.8898 cm
+q
+BT 1 0 0 1 0 49.4 Tm 15 TL /F2 10.6 Tf .094118 .164706 .133333 rg (Privacy and permissions.) Tj /F1 10.6 Tf ( Built-in examples run without a provider request when no key is supplied.) Tj T* (Live mode sends the input to the selected provider and holds the key in memory. Project evaluation) Tj T* (uses synthetic examples. Real notes should only be processed and shared with appropriate) Tj T* (authorization.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 583.8898 cm
+q
+BT 1 0 0 1 0 49.4 Tm 15 TL /F2 10.6 Tf .094118 .164706 .133333 rg (Limits and review.) Tj /F1 10.6 Tf ( A quote match establishes that a span occurs in the source. The reviewer must) Tj T* (judge whether it supports the proposed interpretation. English date and speaker heuristics may be) Tj T* (less effective for other languages, sparse labels and indirect speech. Reviewers can correct fields) Tj T* (and sign off before distributing the export.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 529.8898 cm
+q
+BT 1 0 0 1 0 34.4 Tm 15 TL /F2 10.6 Tf .094118 .164706 .133333 rg (Academic integrity.) Tj /F1 10.6 Tf ( The figures in this report are recalculated from stored repository fixtures.) Tj T* (Automated live-path tests substitute mock responses. Sources and tools are acknowledged below. AI) Tj T* (assistance was used to prepare and format this report.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 507.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (CHAPTER 9) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 473.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 22 Tf 26 TL (Conclusion and future scope) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 401.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 49.4 Tm /F1 10.6 Tf 15 TL (Ledgerline demonstrates C12 with structured output, chained prompting and transcript-based) Tj T* (verification. An independent owner and deadline rubric exposed problems that perfect task recall) Tj T* (alone would have missed. The app also gives reviewers a place to resolve uncertainty before sharing) Tj T* (commitments.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 347.8898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 34.4 Tm /F1 10.6 Tf 15 TL (Future work includes testing the v3 template, collecting a broader authorized meeting set, measuring) Tj T* (agreement between annotators and running paired live-model comparisons across multiple) Tj T* (repetitions.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 321.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (References) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 285.8898 cm
+q
+BT 1 0 0 1 0 19.4 Tm 15 TL /F1 10.6 Tf .094118 .164706 .133333 rg ([1] Bennett University. ) Tj /F3 10.6 Tf (Prompt Engineering Mini Project Guidelines 2026.) Tj /F1 10.6 Tf ( Course handout, Sections) Tj T* (11-16 and Appendix A, Problem C12.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 246.8898 cm
+q
+BT 1 0 0 1 0 19.4 Tm 15 TL /F1 10.6 Tf .094118 .164706 .133333 rg ([2] Zhong, M., et al. \(2021\). QMSum: A New Benchmark for Query-based Multi-domain Meeting) Tj T* (Summarization. NAACL-HLT, 5905-5921. ) Tj .105882 .262745 .196078 rg (ACL Anthology) Tj .094118 .164706 .133333 rg (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 207.8898 cm
+q
+BT 1 0 0 1 0 19.4 Tm 15 TL /F1 10.6 Tf .094118 .164706 .133333 rg ([3] Wu, T., Terry, M., & Cai, C. J. \(2022\). AI Chains: Transparent and Controllable Human-AI) Tj T* (Interaction by Chaining Large Language Model Prompts. CHI. ) Tj .105882 .262745 .196078 rg (DOI 10.1145/3491102.3517582) Tj .094118 .164706 .133333 rg (.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 153.8898 cm
+q
+BT 1 0 0 1 0 34.4 Tm 15 TL /F1 10.6 Tf .094118 .164706 .133333 rg ([4] ) Tj .105882 .262745 .196078 rg (Ledgerline project repository) Tj .094118 .164706 .133333 rg (. Prompt templates, test fixtures, gold labels, evaluation log and) Tj T* (contribution record. Implementation tools include React, TypeScript, Vite and the Node.js test runner,) Tj T* (with OpenAI and Gemini provider adapters.) Tj T* ET
+Q
+Q
+ 
+
+endstream
+endobj
+22 0 obj
+<<
+/Contents 23 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+23 0 obj
+<<
+/Length 5056
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.105882 .262745 .196078 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 803.8898 Tm (LEDGERLINE  /  C12) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 468.2496 803.8898 Tm (Bennett University) Tj T* ET
+.847059 .878431 .854902 RG
+n 54 795.8898 m 541.2756 795.8898 l S
+.847059 .878431 .854902 RG
+n 54 43 m 541.2756 43 l S
+.25098 .337255 .290196 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 28 Tm (Prompt Engineering Mini-Project) Tj T* ET
+BT 1 0 0 1 536.2716 28 Tm (7) Tj T* ET
+q
+1 0 0 1 60 758.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 9 Tf 13 TL (SUPPORTING EVIDENCE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 724.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 22 Tf 26 TL (Appendices) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 695.8898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (A. Representative input and output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 644.8898 cm
+q
+BT 1 0 0 1 0 34.4 Tm 15 TL /F2 10.6 Tf .094118 .164706 .133333 rg (Software sprint sync, 10 March 2026.) Tj /F1 10.6 Tf ( The transcript gives a Friday target for the pull request. Sam) Tj T* (offers to write regression cases once that request is ready. The regression task therefore has a) Tj T* (dependency and no separate calendar deadline.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 568.4898 cm
+q
+.105882 .262745 .196078 rg
+n 0 67.4 487 -27 re f*
+.945098 .964706 .94902 rg
+n 0 40.4 487 -40.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 48.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (STORED V2 ACTION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 15.2 Tm /F1 9.2 Tf 12.2 TL (Task: Write regression cases for tax fallback after Jordan's PR is up. Owner: Sam Okonkwo. Deadline: TBD.) Tj T* (Evidence: "I can do them once Jordan's PR is up.") Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.847059 .878431 .854902 RG
+.6 w
+n 0 0 m 487 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 60 558.4898 cm
+Q
+q
+1 0 0 1 60 513.4898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 34.4 Tm /F1 10.6 Tf 15 TL (The stored v1 action assigns that same regression task a deadline of 13 March 2026. The v2 fixture) Tj T* (retains the commitment with its dependency and leaves the deadline unresolved. See the repository) Tj T* (prompt definitions and stored outputs for the full records [4].) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 487.4898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (B. Reproduction) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 451.4898 cm
+q
+BT 1 0 0 1 0 19.4 Tm -0.074012 Tw 15 TL /F1 10.6 Tf .094118 .164706 .133333 rg (Use Node 24 LTS or newer. Install the locked dependencies with ) Tj /F2 10.6 Tf (npm ci) Tj /F1 10.6 Tf (, run ) Tj /F2 10.6 Tf (npm test) Tj /F1 10.6 Tf (, and run ) Tj /F2 10.6 Tf (npm) Tj T* 0 Tw (run benchmark) Tj /F1 10.6 Tf ( to recalculate the six fixture rows. Run ) Tj /F2 10.6 Tf (npm run dev) Tj /F1 10.6 Tf ( to open the browser demo.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 397.4898 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 34.4 Tm /F1 10.6 Tf 15 TL (A live repetition compares the same provider and model on all three transcripts with v1 and v2.) Tj T* (Supply credentials through the environment, keep raw stage responses and trace files, and report) Tj T* (partial or failed audits. Keep live measurements separate from the fixture scores.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 371.4898 cm
+q
+.105882 .262745 .196078 rg
+BT 1 0 0 1 0 4 Tm /F2 13 Tf 17 TL (C. Documented team contributions) Tj T* ET
+Q
+Q
+q
+1 0 0 1 60 225.6898 cm
+q
+.105882 .262745 .196078 rg
+n 0 139.8 487 -27 re f*
+.945098 .964706 .94902 rg
+n 0 112.8 487 -28.2 re f*
+1 1 1 rg
+n 0 84.6 487 -28.2 re f*
+.945098 .964706 .94902 rg
+n 0 56.4 487 -28.2 re f*
+1 1 1 rg
+n 0 28.2 487 -28.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 120.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Member) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151 120.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.7 Tm /F2 8.3 Tf 11 TL (Documented responsibility) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Harshit Singh) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151 92.6 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Prompt architecture, v0 and v1, schema and sample meetings.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Aditi Bhutani) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151 64.4 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (v2 grounding chain, experimental v3 and edge presets.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Aditya Bhatt) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151 36.2 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Gold labels, rubric, benchmark and reviewer sign-off/export.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Krishna Solanki) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151 8 cm
+q
+.094118 .164706 .133333 rg
+BT 1 0 0 1 0 3 Tm /F1 9.2 Tf 12.2 TL (Workspace, live API integration, privacy and setup.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.847059 .878431 .854902 RG
+.6 w
+n 0 0 m 487 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 60 215.6898 cm
+Q
+ 
+
+endstream
+endobj
+24 0 obj
+<<
+/Author (Harshit Singh\054 Aditi Bhutani\054 Aditya Bhatt\054 Krishna Solanki)
+/CreationDate (D\07220261209210251\05305\04700\047)
+/Creator (\050unspecified\051)
+/Keywords ()
+/ModDate (D\07220261209210251\05305\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (Bennett University Prompt Engineering Mini\055Project\054 C12)
+/Title (Ledgerline \055 Meeting Notes to Action Items)
+/Trapped /False
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000000015 00000 n 
+0000000083 00000 n 
+0000000183 00000 n 
+0000000382 00000 n 
+0000003185 00000 n 
+0000003236 00000 n 
+0000003343 00000 n 
+0000003455 00000 n 
+0000003570 00000 n 
+0000003770 00000 n 
+0000008203 00000 n 
+0000008404 00000 n 
+0000010342 00000 n 
+0000010543 00000 n 
+0000012843 00000 n 
+0000013044 00000 n 
+0000015496 00000 n 
+0000015730 00000 n 
+0000015955 00000 n 
+0000016171 00000 n 
+0000016384 00000 n 
+0000021040 00000 n 
+0000021241 00000 n 
+0000026350 00000 n 
+trailer
+<<
+/Size 25
+/Root 1 0 R
+/Info 24 0 R
+/ID [ <e594db1091a67309b86c4fd2d3607af9> <e594db1091a67309b86c4fd2d3607af9> ]
+>>
+startxref
+26796
+%%EOF
