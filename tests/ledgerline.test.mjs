@@ -274,7 +274,12 @@ test('a duplicate cannot satisfy another gold row or inflate accuracy and decisi
 test('all baseline and chained fixtures route offline, and edge presets preserve their expected behavior', async () => {
   for (const fixture of [...samples, ...edgePresets]) {
     for (const version of ['v1', 'v2']) {
-      const run = await runPipeline({ ...fixture, version, settings: { ...settings, apiKey: '' } })
+      const run = await runPipeline({
+        ...fixture,
+        version,
+        mode: 'demo',
+        settings: { ...settings, apiKey: '' },
+      })
       assert.equal(run.meta.source, 'demo')
       assert.equal(run.meta.sampleId ?? run.meta.presetId, fixture.id)
       assert.equal(run.meta.trace.steps[1].status, version === 'v1' ? 'skipped' : 'done')
@@ -302,6 +307,8 @@ test('mocked v1 preserves baseline owner/date behavior and exposes repair in its
   )
   const raw = []
   const run = await runPipeline({
+    mode: 'live',
+    consent: true,
     transcript: notes,
     meetingDate: '',
     participants: '',
@@ -326,6 +333,8 @@ test('mocked v2 checks audited output and safely falls back after malformed step
       Response.json({ choices: [{ message: { content: payloads.shift() } }] }),
     )
     const run = await runPipeline({
+      mode: 'live',
+      consent: true,
       transcript: notes,
       participants: '',
       meetingDate: malformed ? '' : '2026-10-14',
@@ -363,13 +372,24 @@ test('benchmark CLI persists fixture scores and mocked live stage provenance', a
   const preload = 'data:text/javascript,' + encodeURIComponent(mock)
   execFileSync(
     process.execPath,
-    ['--import', preload, runner, '--live', '--model', 'mock-model', '--out', livePath],
+    [
+      '--import',
+      preload,
+      runner,
+      '--live',
+      '--max-requests',
+      '9',
+      '--model',
+      'mock-model',
+      '--out',
+      livePath,
+    ],
     {
       env: { ...process.env, LEDGERLINE_API_KEY: 'fake-benchmark-credential' },
     },
   )
   const read = async (filename) => JSON.parse(await readFile(join(livePath, filename), 'utf8'))
-  assert.equal((await readdir(livePath)).length, 8)
+  assert.equal((await readdir(livePath)).length, 9)
   const manifest = await read('manifest.json')
   assert.equal(manifest.source, 'live')
   assert.equal(manifest.requestedModel, 'mock-model')

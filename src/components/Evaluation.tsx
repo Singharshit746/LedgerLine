@@ -1,3 +1,4 @@
+import { researchCases } from '../data/researchCases.ts'
 import { evaluationRows, goldSets, rubric } from '../data/evaluation.ts'
 import { samples } from '../data/samples.ts'
 
@@ -14,7 +15,7 @@ export function Evaluation() {
     <section className="section" id="evaluation" aria-labelledby="eval-title">
       <div className="wrap">
         <p className="kicker">Evaluation and testing</p>
-        <h2 id="eval-title">Six cases on the same three meetings you can run.</h2>
+        <h2 id="eval-title">Evaluate what the model recovered and what it invented.</h2>
         <p className="section-copy">
           Each built-in transcript is scored twice: v1 Baseline and v2 Chained + grounding. Figures
           compare stored Sample Dataset Output (Pre-computed) with a human gold list. They are not
@@ -40,7 +41,7 @@ export function Evaluation() {
         </h3>
         <p className="tiny muted" style={{ marginBottom: 12 }}>
           Sample Dataset Output (Pre-computed). Hallucination rate is lower-is-better. Failure and
-          fix columns are the documented viva notes for each case.
+          fix columns summarize the annotated fixture errors.
         </p>
         <div className="table-wrap">
           <table className="data">
@@ -108,6 +109,35 @@ export function Evaluation() {
         </div>
       </div>
 
+      <div className="wrap" style={{ marginTop: 48 }}>
+        <h3>Synthetic research cases</h3>
+        <p className="section-copy">
+          {researchCases.length} additional cases have evidence-backed gold labels. The development
+          and held-out splits can be run separately. No live scores have been collected for this
+          dataset.
+        </p>
+        <details className="product-panel export-bar">
+          <summary>Browse cases and gold labels</summary>
+          {researchCases.map((item) => (
+            <details className="workspace-detail" key={item.id}>
+              <summary>
+                {item.title} ? {item.domain} ? {item.split}
+              </summary>
+              {item.gold.length ? (
+                <ul>
+                  {item.gold.map((gold) => (
+                    <li key={gold.id}>
+                      {gold.kind} ? {gold.text} ? {gold.quote}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No gold commitments.</p>
+              )}
+            </details>
+          ))}
+        </details>
+      </div>
       <div className="wrap" style={{ marginTop: 48 }} id="limitations">
         <h3 style={{ margin: '0 0 12px', fontSize: 20, letterSpacing: '-0.02em' }}>
           Limitations and responsible AI
@@ -132,8 +162,8 @@ export function Evaluation() {
           <li>
             <strong>Do not paste confidential or personal transcripts</strong>
             <span className="muted">
-              This prototype is for course-safe examples. A live key sends text to a third-party
-              model API. Strip names, health, financial, and student records first.
+              Live runs send the notes to the chosen provider after consent. Use approved
+              transcripts and remove data you are not authorized to disclose.
             </span>
           </li>
           <li>
@@ -146,9 +176,8 @@ export function Evaluation() {
           <li>
             <strong>Other limits</strong>
             <span className="muted">
-              English-only prompts. Relative dates depend on the meeting-date field. There is no
-              calendar or ticket export beyond Markdown and JSON. Benchmark scores describe the
-              stored sample outputs, not every live model response.
+              The prompts target English and need meeting metadata for relative dates. Fixture
+              scores describe the stored outputs. V3 model field verdicts require human review.
             </span>
           </li>
         </ul>

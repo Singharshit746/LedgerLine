@@ -45,19 +45,22 @@ import { MAX_PARTICIPANTS_CHARS, MAX_TRANSCRIPT_CHARS } from './limits.ts'
 import { demoTrace, emptyTrace, patchTrace } from './trace.ts'
 import { segmentTranscript } from './transcript.ts'
 
+export type Ablation = 'prompt-only' | 'validation' | 'model-audit' | 'deterministic'
+
 export interface RunInput {
   transcript: string
   participants: string
   meetingDate: string
   timezone?: string
   version: PromptVersion
-  mode?: ExecutionMode
+  mode: ExecutionMode
   consent?: boolean
   settings: ApiSettings
   signal?: AbortSignal
   retries?: number
   timeoutMs?: number
   customInstruction?: string
+  ablation?: Ablation
   onModelResponse?: (step: TraceStep['id'], response: ChatCompletion) => void
   onStageInput?: (step: TraceStep['id'], messages: ChatTurn[]) => void
   onStatus?: (message: string) => void
@@ -171,7 +174,7 @@ export async function runPipeline(input: RunInput): Promise<RunRecord> {
   const sample = matchSample(transcript)
   const preset = matchPreset(transcript, input.meetingDate)
   const fixture = sample ?? preset
-  const mode = input.mode ?? (fixture && !input.settings.apiKey.trim() ? 'demo' : 'live')
+  const { mode } = input
   if (mode === 'demo') {
     if (
       !fixture ||
@@ -197,7 +200,11 @@ export async function runPipeline(input: RunInput): Promise<RunRecord> {
     input.onStatus?.('')
     return record
   }
-  if (input.mode && !input.consent)
+  if (input.ablation && (mode !== 'experiment' || input.version !== 'v2'))
+    throw new Error('Ablations are available for v2 experiments only.')
+  if (mode !== 'live' && mode !== 'experiment')
+    throw new Error('Select an explicit execution mode.')
+  if (!input.consent)
     throw new Error('Confirm sending these meeting notes to the selected provider.')
   return runLive({ ...input, mode }, sample?.id, preset?.id)
 }
@@ -215,6 +222,8 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
   let trace = emptyTrace(version, 'live', settings.model)
   const started = performance.now()
   let partial = false
+  let rejectedRawSchema = false
+  let extractionCount: number | undefined
   let claims: RunRecord['claims']
   let changes: RunRecord['meta']['changes'] = []
   const options: ChatRequestOptions = {
@@ -315,6 +324,7 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
       messages(V3_EXTRACT_SYSTEM, JSON.stringify(source)),
       (raw) => ({ result: parseCandidates(raw), rawSchemaValid: true, valid: true }),
     )
+    extractionCount = candidates.length
     let audits: ReturnType<typeof parseClaimAudit> | undefined
     if (candidates.length) {
       try {
@@ -376,7 +386,25 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
       structured,
     )
     let extraction = before
-    if (!baseline) {
+    if (
+      input.ablation === 'prompt-only' &&
+      !trace.steps.find(({ id }) => id === 'extract')?.rawSchemaValid
+    ) {
+      rejectedRawSchema = true
+      partial = true
+      extraction = {
+        decisions: [],
+        action_items: [],
+        ambiguous_items: [],
+        grounding_audit: {
+          applied: false,
+          findings: [],
+          notes: ['Raw response failed the schema. This ablation excludes repaired output.'],
+        },
+      }
+    }
+    const runModelAudit = !baseline && (!input.ablation || input.ablation === 'model-audit')
+    if (runModelAudit) {
       try {
         input.onStatus?.('Auditing against the transcript')
         extraction = await modelStep(
@@ -395,16 +423,20 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
         partial = true
       }
     }
+    if (!baseline && !runModelAudit) step('ground', { status: 'skipped' })
     input.signal?.throwIfAborted()
-    result = verifyEvidence(extraction, transcript, meetingDate, !baseline)
-    result.grounding_audit.applied = !baseline && !partial
-    if (partial)
+    result =
+      !input.ablation || input.ablation === 'deterministic'
+        ? verifyEvidence(extraction, transcript, meetingDate, !baseline)
+        : extraction
+    result.grounding_audit.applied = runModelAudit && !partial
+    if (partial && runModelAudit)
       result.grounding_audit.notes.unshift(
         'The model audit failed. Showing the first extraction after local checks.',
       )
     changes = diffPipeline(before, result)
   }
-  const schemaValid = version !== 'v0' && isSchemaValid(result)
+  const schemaValid = version !== 'v0' && !rejectedRawSchema && isSchemaValid(result)
   trace = { ...trace, totalMs: elapsed(started), schemaValid }
   input.onTrace?.(trace)
   return {
@@ -414,6 +446,9 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
       version,
       mode: input.mode,
       partial,
+      extractionCount,
+      duplicatesMerged:
+        extractionCount === undefined ? undefined : extractionCount - (claims?.length ?? 0),
       source: 'live',
       model: settings.model,
       meetingDate,

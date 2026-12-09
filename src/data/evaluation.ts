@@ -1,3 +1,4 @@
+import { maximumMatching } from '../lib/matching.ts'
 import { isSchemaValid } from '../lib/json.ts'
 import { hasVerbatimQuote } from '../lib/evidence.ts'
 import { samples } from './samples.ts'
@@ -182,7 +183,6 @@ function oneToOne<T>(
   text: (item: T) => string,
   patterns?: RegExp[][],
 ): Map<number, number> {
-  const byGold = new Map<number, number>()
   const seenClaims = new Set<string>()
   const candidates = extracted.map((item) => {
     const candidate = normalized(text(item))
@@ -197,21 +197,7 @@ function oneToOne<T>(
     })
   })
 
-  function assign(output: number, seen: Set<number>): boolean {
-    for (const gold of candidates[output]) {
-      if (seen.has(gold)) continue
-      seen.add(gold)
-      const previous = byGold.get(gold)
-      if (previous === undefined || assign(previous, seen)) {
-        byGold.set(gold, output)
-        return true
-      }
-    }
-    return false
-  }
-
-  for (let index = 0; index < extracted.length; index++) assign(index, new Set())
-  return new Map([...byGold].map(([gold, output]) => [output, gold]))
+  return maximumMatching(candidates)
 }
 
 const ratio = (numerator: number, denominator: number) =>
@@ -297,6 +283,10 @@ export function scoreGold(gold: GoldSet, result: PipelineResult, transcript: str
   return {
     decisionPrecision: ratio(decisionMatches.size, confirmed.length),
     actionRecall: ratio(taskMatches.size, gold.actionItems.length),
+    actionPrecision: ratio(taskMatches.size, result.action_items.length),
+    decisionRecall: ratio(decisionMatches.size, gold.decisions.length),
+    actionF1: ratio(2 * taskMatches.size, result.action_items.length + gold.actionItems.length),
+    decisionF1: ratio(2 * decisionMatches.size, confirmed.length + gold.decisions.length),
     ownerAccuracy: ratio(owners, result.action_items.length),
     deadlineGrounding: ratio(deadlines, result.action_items.length),
     schemaValid: isSchemaValid(result),

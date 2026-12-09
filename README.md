@@ -1,76 +1,50 @@
 # Ledgerline
 
-Bennett University Prompt Engineering Mini-Project. Ledgerline turns a meeting transcript into verified decisions and action items, then shows how prompt iteration (v0 → v1 → v2 → v3) changes reliability.
+Ledgerline turns meeting notes into a reviewable ledger of actions, decisions, questions, blockers, and ambiguities. Select a claim to inspect its source quotation and the support for each field. Keep unclear commitments visible and record human edits separately from the model output.
 
-## Overview
+## Run locally
 
-Paste raw meeting notes, an optional participant list, and a meeting date. Ledgerline extracts confirmed decisions, structured action items (task, owner, deadline or TBD, verbatim quote), and flagged ambiguities. The workspace compares **v1 Baseline** (single-pass extraction) with **v2 Chained + grounding** (structured extraction, then a transcript hallucination audit). Three built-in samples run offline as **Sample Dataset Output (Pre-computed)**. Custom transcripts can call Gemini or an OpenAI-compatible model with a user-supplied key.
-
-## Prompt Architecture (v0 to v3)
-
-| Version           | Role                      | What it does                                                                                                                       | Observed failure                                                    |
-| ----------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **v0 Draft**      | Unconstrained single pass | Guess owners and dates so the list feels complete. No strict schema.                                                               | Invents work from brainstorms.                                      |
-| **v1 Baseline**   | Single-pass extraction    | JSON schema, calendar hints, still told to infer missing fields.                                                                   | Hallucinated deadlines, vague owners, tentative ideas as decisions. |
-| **v2 Step 1**     | Structured extraction     | Strict schema, date-resolution rules, no inference.                                                                                | Needs a second pass to catch leftover quotes and borrowed dates.    |
-| **v2 Step 2**     | Grounding audit           | Cross-checks every item against a verbatim quote. Unsupported dates → TBD; unsupported owners → Unassigned or Flagged Ambiguities. | The stored v2 samples illustrate corrections to v1.                 |
-| **v3 Refinement** | Experimental template     | Multi-owner splits; backup offers are not co-owners; if/unless commitments cannot keep a firm deadline.                            | Inspectable for viva; workspace runs v1 and v2.                     |
-
-Exact system and user templates are on the Architecture page and in `src/data/prompts.ts`. Team names go in **[CONTRIBUTIONS.md](./CONTRIBUTIONS.md)**.
-
-The workspace also loads four edge-case presets (relative dates with and without a meeting date, dual owners, tentative phrasing), shows a Step 1 / Step 2 trace, lets a reviewer edit and sign off action items, and prints grounding before/after diffs.
-
-## How to start
-
-You need Node.js 24 LTS or newer (it includes npm).
+Use Node.js 24 LTS or newer.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-1. Open `http://localhost:5173/`.
-2. Confirm you are 13 or older.
-3. In Workspace, load **Software sprint sync**.
-4. Click **Generate**. Built-in samples need no API key.
+Open the Vite address printed in the terminal. Confirm the age gate, then choose **Workspace → Analyze meeting** for the built-in demo. Demo mode uses the original v1/v2 fixtures and requires the original transcript, participant list, and date. Import plain text or Markdown for custom notes.
 
-Optional production preview:
+For live analysis, choose a supported provider and model in **Settings**, enter its API key, switch the workspace to **Live model**, and consent to that run. The key remains in memory. Ledgerline never selects a different provider on its own. An input over 50,000 characters is rejected in full so its context cannot be silently lost.
+
+## Workspace
+
+- View the source, ledger, and evidence inspector together on desktop. Switch panels on smaller screens.
+- Edit and approve items, reject unsupported claims, or mark tasks complete independently of verification. Bulk approval is limited to supported confirmed claims without unsaved corrections.
+- Save locally to keep transcripts, stage results, and review history. Reopen or duplicate a meeting, archive it, and inspect its earlier runs. Use **Settings → Local storage** to remove the browser library.
+- Filter the current ledger export by item type, owner, or approval. Use Markdown, JSON, CSV, print, or ICS. Calendar exports create all-day reminders for approved confirmed actions with valid dates. Select saved meetings in the library to export their latest ledgers together as JSON.
+- Compare strategies in **Experiment Lab**. Stored comparisons replay v1/v2 fixtures. A live comparison can run v0 through v3, display raw provider text and rendered prompts, and apply a separate experimental instruction without replacing the original versions.
+
+## Pipeline
+
+- **v0** is the original unconstrained text baseline, available from the lab.
+- **v1** uses one structured extraction call, then verifies that returned quote text appears in the transcript.
+- **v2** adds a model audit and conservative local owner and deadline checks.
+- **v3** segments the source with stable offsets, extracts structured claims, audits fields independently, reconciles repeated or conflicting claims, and validates the final projection. An incomplete audit preserves candidate claims with explicit uncertainty. Source spans and exact quotation are checked locally. Semantic verdicts come from the model and require review.
+
+The workspace is client-side. A live request sends the input and current prompt to the selected provider. Saved data stays in the browser profile and can be read by anyone with access to that profile. Experimental raw responses remain in the lab for the current view unless explicitly exported. Consider your organization's data-handling rules before sending real notes.
+
+## Verify and benchmark
 
 ```bash
-npm run build
-npm run preview
-```
-
-Open `http://localhost:4173/`. Do not paste a live key unless you intend to send a custom transcript to a provider.
-
-## Evaluation summary
-
-Run the fixture benchmark and regression suite from the repository root:
-
-```bash
-npm test
-npm run benchmark
 npm run lint
+npm test
 npm run build
+npm run benchmark
+npx playwright install chromium
+npm run test:e2e
 ```
 
-The six-case evaluation scores three stored meetings across two strategies. Both fixture strategies recover all gold tasks. The owner, deadline and hallucination metrics capture errors that task recall alone misses. In the live pipeline the trace shows raw and repaired schema validity, and deterministic quote checks run before display. See the [evaluation log](EVALUATION_LOG.md) for the scoring rubric, results, and live benchmark instructions.
+The fixture benchmark recalculates six stored cases. See the [evaluation log](EVALUATION_LOG.md) for the synthetic dataset, metrics, live request allowance, and ablation commands. Live provider performance has not been measured for this release.
 
-## Limitations
+## Contributors
 
-- Implicit commitments without a named owner are dropped or flagged.
-- Quality depends on speaker labels in the transcript.
-- Do not paste confidential or personal data. Live mode sends text to a model provider.
-- Human signoff is required before anyone is assigned a task.
-- English-only prompts. Relative dates need the meeting-date field.
-
-## Team contribution
-
-| Name            | Enrolment / ID | Contribution                                              |
-| --------------- | -------------- | --------------------------------------------------------- |
-| Harshit Singh   | S24CSEU0731    | Prompt architecture: v0, v1, JSON schema, sample meetings |
-| Aditi Bhutani   | S24CSEU2422    | Grounding chain: v2 Step 1, v2 Step 2, v3, edge presets   |
-| Aditya Bhatt    | S24CSEU1045    | Evaluation: gold labels, rubric, sign-off, six-case table |
-| Krishna Solanki | S24CSEU0044    | Workspace, live API, privacy, how to start                |
-
-Viva cards are in **[CONTRIBUTIONS.md](./CONTRIBUTIONS.md)**.
+Ledgerline originated as Bennett University Problem C12. The [contribution record](CONTRIBUTIONS.md) preserves Harshit Singh's prompt architecture, Aditi Bhutani's grounding chain, Aditya Bhatt's evaluation and sign-off work, and Krishna Solanki's workspace and provider integration.

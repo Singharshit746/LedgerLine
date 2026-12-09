@@ -112,6 +112,8 @@ export interface RunMeta {
   changes: GroundingChange[]
   mode?: ExecutionMode
   partial?: boolean
+  extractionCount?: number
+  duplicatesMerged?: number
 }
 
 export interface RunRecord {

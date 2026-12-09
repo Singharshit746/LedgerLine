@@ -88,6 +88,7 @@ test('explicit modes enforce fixture metadata, consent and input budget before n
   assert.equal(demo.meta.source, 'demo')
   await assert.rejects(runPipeline({ ...fixture, meetingDate: '2027-04-02' }), /unchanged/)
   await assert.rejects(runPipeline({ ...request, consent: false }), /Confirm sending/)
+  await assert.rejects(runPipeline({ ...request, mode: undefined }), /explicit execution mode/)
   await assert.rejects(runPipeline({ ...request, transcript: notes.repeat(500) }), /exceeds/)
   assert.equal(fetch.mock.callCount(), 0)
 })
@@ -184,4 +185,35 @@ test('provider cancellation interrupts an in-flight run without a fallback', asy
   )
   assert.equal(fetch.mock.callCount(), 1)
   assert.equal(trace.at(-1).steps[1].status, 'error')
+})
+
+test('v0 sends the preserved text baseline and records raw output without structured claims', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      choices: [{ message: { content: 'Recap and draft todos.' } }],
+    }),
+  )
+  const receipts = []
+  const run = await runPipeline({
+    ...request,
+    mode: 'experiment',
+    version: 'v0',
+    onModelResponse: (_step, response) => receipts.push(response.text),
+  })
+  assert.deepEqual(receipts, ['Recap and draft todos.'])
+  assert.equal(run.meta.schemaValid, false)
+  assert.equal(JSON.parse(fetch.mock.calls[0].arguments[1].body).response_format, undefined)
+})
+
+test('explicit retries are bounded and provider error bodies stay out of the returned error', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json(
+      { error: { message: 'private provider metadata' } },
+      { status: 429, headers: { 'Retry-After': '0' } },
+    ),
+  )
+  await assert.rejects(runPipeline({ ...request, retries: 1 }), {
+    message: 'The provider rate limit was reached. Wait and retry.',
+  })
+  assert.equal(fetch.mock.callCount(), 2)
 })
