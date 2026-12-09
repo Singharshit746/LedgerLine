@@ -54,9 +54,7 @@ npm run lint
 npm run build
 ```
 
-The six-case evaluation scores three stored meetings across two strategies. Both fixture strategies recover all gold tasks. The owner, deadline and hallucination metrics capture errors that task recall alone misses. In the live pipeline the trace shows raw and repaired schema validity, and deterministic quote checks run before display. See the [evaluation log](EVALUATION_LOG.md) and the [experiment methodology](submission/EXPERIMENT_METHODOLOGY.md) for the exact rubric, results and live runner instructions.
-
-See the [submission checklist](submission/SUBMISSION_CHECKLIST.md) for the report package and remaining team actions.
+The six-case evaluation scores three stored meetings across two strategies. Both fixture strategies recover all gold tasks. The owner, deadline and hallucination metrics capture errors that task recall alone misses. In the live pipeline the trace shows raw and repaired schema validity, and deterministic quote checks run before display. See the [evaluation log](EVALUATION_LOG.md) for the scoring rubric, results, and live benchmark instructions.
 
 ## Limitations
 

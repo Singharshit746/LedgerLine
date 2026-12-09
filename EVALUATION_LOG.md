@@ -30,4 +30,12 @@ Reproduce with `npm run benchmark`. These are stored demonstration objects score
 
 ## Edge cases and live experiments
 
-Automated tests exercise relative dates with and without metadata, contested and accepted owners, conditional commitments, fabricated evidence, malformed JSON and literal prompt injection text. Preset contents and live pipeline behavior are covered separately. See the [experiment methodology](submission/EXPERIMENT_METHODOLOGY.md) for execution and storage details. Live-model results are pending.
+Automated tests exercise relative dates with and without metadata, contested and accepted owners, conditional commitments, fabricated evidence, malformed JSON and literal prompt injection text. Preset contents and live pipeline behavior are covered separately. Live-model results are pending.
+
+For a live experiment, use a clean commit, run the tests, and supply an authorized key locally through the `LEDGERLINE_API_KEY` environment variable. One repetition makes nine model requests across the three samples when all stages succeed. Use the same model for both strategies.
+
+```bash
+npm run benchmark -- --live --provider openai --model MODEL_ID --repeats 3
+```
+
+The default `benchmark-runs/` directory is Git-ignored. Retain the manifest, per-case response records, and summary. They capture model identifiers, configuration, timestamps, raw stage text, trace, and scores. Document partial and failed runs, distinguish raw from repaired schema validity, and keep live scores separate from fixture results.
