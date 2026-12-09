@@ -2,9 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { assertReplayOff } from './lib/telemetry.ts'
-
-assertReplayOff()
 
 const root = document.getElementById('root')
 if (!root) {

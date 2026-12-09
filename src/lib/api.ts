@@ -1,8 +1,14 @@
 import type { ApiSettings, ProviderId } from '../types.ts'
+import { MAX_BASE_URL_CHARS, MAX_MODEL_CHARS } from './limits.ts'
 
-interface ChatTurn {
+export interface ChatTurn {
   role: 'system' | 'user'
   content: string
+}
+
+export interface ChatCompletion {
+  text: string
+  reportedModel?: string
 }
 
 const DEFAULT_MODELS: Record<ProviderId, string> = {
@@ -11,7 +17,8 @@ const DEFAULT_MODELS: Record<ProviderId, string> = {
   custom: 'gpt-4o-mini',
 }
 
-const REQUEST_MS = 45000
+export const GENERATION_TEMPERATURE = 0.2
+export const REQUEST_MS = 45000
 
 export function defaultModel(provider: ProviderId): string {
   return DEFAULT_MODELS[provider]
@@ -21,32 +28,44 @@ export function resolveApiSettings(user: ApiSettings): ApiSettings {
   return {
     provider: user.provider,
     apiKey: user.apiKey.trim(),
-    model: user.model.trim().slice(0, 80),
-    baseUrl: user.baseUrl.trim().slice(0, 200),
+    model: user.model.trim().slice(0, MAX_MODEL_CHARS) || defaultModel(user.provider),
+    baseUrl: user.provider === 'custom' ? user.baseUrl.trim().slice(0, MAX_BASE_URL_CHARS) : '',
   }
 }
 
-export async function completeChat(settings: ApiSettings, messages: ChatTurn[]): Promise<string> {
+export async function completeChat(
+  settings: ApiSettings,
+  messages: ChatTurn[],
+): Promise<ChatCompletion> {
   const resolved = resolveApiSettings(settings)
   if (!resolved.apiKey) {
     throw new Error('Add an API key in Live API to process custom transcripts.')
   }
-  return completeDirect(resolved, messages)
+  return resolved.provider === 'gemini'
+    ? completeGemini(resolved, messages)
+    : completeOpenAI(resolved, messages)
 }
 
-async function completeDirect(settings: ApiSettings, messages: ChatTurn[]): Promise<string> {
-  if (settings.provider === 'gemini') {
-    return completeGemini(settings, messages)
+async function completeOpenAI(
+  settings: ApiSettings,
+  messages: ChatTurn[],
+): Promise<ChatCompletion> {
+  let base = 'https://api.openai.com/v1'
+  if (settings.provider === 'custom') {
+    const endpoint = URL.parse(settings.baseUrl)
+    if (
+      !endpoint ||
+      endpoint.protocol !== 'https:' ||
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.search ||
+      endpoint.hash
+    ) {
+      throw new Error('Enter an HTTPS custom base URL without credentials, a query, or a fragment.')
+    }
+    base = endpoint.href.replace(/\/+$/, '')
   }
-  return completeOpenAI(settings, messages)
-}
-
-async function completeOpenAI(settings: ApiSettings, messages: ChatTurn[]): Promise<string> {
-  const base = (settings.baseUrl || 'https://api.openai.com/v1').replace(/\/$/, '')
-  if (settings.baseUrl && !base.startsWith('https://')) {
-    throw new Error('Custom base URL must use HTTPS.')
-  }
-  const model = settings.model || defaultModel(settings.provider)
+  const { model } = settings
   let response: Response
   try {
     response = await fetchWithTimeout(`${base}/chat/completions`, {
@@ -57,7 +76,7 @@ async function completeOpenAI(settings: ApiSettings, messages: ChatTurn[]): Prom
       },
       body: JSON.stringify({
         model,
-        temperature: 0.2,
+        temperature: GENERATION_TEMPERATURE,
         response_format: { type: 'json_object' },
         messages,
       }),
@@ -82,11 +101,16 @@ async function completeOpenAI(settings: ApiSettings, messages: ChatTurn[]): Prom
   if (!text) {
     throw new Error('The API returned an empty message.')
   }
-  return text
+  const reported =
+    payload && typeof payload === 'object' && 'model' in payload ? payload.model : undefined
+  return { text, reportedModel: typeof reported === 'string' ? reported : undefined }
 }
 
-async function completeGemini(settings: ApiSettings, messages: ChatTurn[]): Promise<string> {
-  const model = settings.model || defaultModel('gemini')
+async function completeGemini(
+  settings: ApiSettings,
+  messages: ChatTurn[],
+): Promise<ChatCompletion> {
+  const { model } = settings
   const system = messages
     .filter((m) => m.role === 'system')
     .map((m) => m.content)
@@ -105,7 +129,7 @@ async function completeGemini(settings: ApiSettings, messages: ChatTurn[]): Prom
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: {
-          temperature: 0.2,
+          temperature: GENERATION_TEMPERATURE,
           responseMimeType: 'application/json',
         },
       }),
@@ -119,6 +143,7 @@ async function completeGemini(settings: ApiSettings, messages: ChatTurn[]): Prom
     throw new Error(httpErrorMessage(response.status, errorMessageFromBody(payload)))
   }
   const record = payload as {
+    modelVersion?: string
     promptFeedback?: { blockReason?: string }
     candidates?: { content?: { parts?: { text?: string }[] } }[]
   }
@@ -131,12 +156,12 @@ async function completeGemini(settings: ApiSettings, messages: ChatTurn[]): Prom
         : 'Gemini returned an empty message.',
     )
   }
-  return text
+  return { text, reportedModel: record.modelVersion }
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController()
-  const timer = window.setTimeout(() => controller.abort(), REQUEST_MS)
+  const timer = setTimeout(() => controller.abort(), REQUEST_MS)
   try {
     return await fetch(url, { ...init, signal: controller.signal })
   } catch (error) {
@@ -147,7 +172,7 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
     }
     throw error
   } finally {
-    window.clearTimeout(timer)
+    clearTimeout(timer)
   }
 }
 

@@ -13,8 +13,8 @@ Paste raw meeting notes, an optional participant list, and a meeting date. Ledge
 | **v0 Draft**      | Unconstrained single pass | Guess owners and dates so the list feels complete. No strict schema.                                                               | Invents work from brainstorms.                                      |
 | **v1 Baseline**   | Single-pass extraction    | JSON schema, calendar hints, still told to infer missing fields.                                                                   | Hallucinated deadlines, vague owners, tentative ideas as decisions. |
 | **v2 Step 1**     | Structured extraction     | Strict schema, date-resolution rules, no inference.                                                                                | Needs a second pass to catch leftover quotes and borrowed dates.    |
-| **v2 Step 2**     | Grounding audit           | Cross-checks every item against a verbatim quote. Unsupported dates → TBD; unsupported owners → Unassigned or Flagged Ambiguities. | Fixes the v1 failure modes on the sample set.                       |
-| **v3 Refinement** | Edge-case pass            | Multi-owner splits; backup offers are not co-owners; if/unless commitments cannot keep a firm deadline.                            | Inspectable for viva; workspace runs v1 and v2.                     |
+| **v2 Step 2**     | Grounding audit           | Cross-checks every item against a verbatim quote. Unsupported dates → TBD; unsupported owners → Unassigned or Flagged Ambiguities. | The stored v2 samples illustrate corrections to v1.                 |
+| **v3 Refinement** | Experimental template     | Multi-owner splits; backup offers are not co-owners; if/unless commitments cannot keep a firm deadline.                            | Inspectable for viva; workspace runs v1 and v2.                     |
 
 Exact system and user templates are on the Architecture page and in `src/data/prompts.ts`. Team names go in **[CONTRIBUTIONS.md](./CONTRIBUTIONS.md)**.
 
@@ -22,10 +22,10 @@ The workspace also loads four edge-case presets (relative dates with and without
 
 ## How to start
 
-You need Node.js 20 or newer (it includes npm).
+You need Node.js 24 LTS or newer (it includes npm).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -45,11 +45,18 @@ Open `http://localhost:4173/`. Do not paste a live key unless you intend to send
 
 ## Evaluation summary
 
-Six cases: three samples × v1 and v2, scored against a human gold list.
+Run the fixture benchmark and regression suite from the repository root:
 
-- **Decision Precision** · **Action-Item Recall** · **Owner Accuracy** · **Deadline Grounding** · **Schema Validity** · **Hallucination Rate** (lower is better)
+```bash
+npm test
+npm run benchmark
+npm run lint
+npm run build
+```
 
-On the stored sample outputs, v2 recovers gold action items with valid schema and removes the v1 owner/deadline hallucinations. Numbers live on the Evaluation page.
+The six-case evaluation scores three stored meetings across two strategies. Both fixture strategies recover all gold tasks. The owner, deadline and hallucination metrics capture errors that task recall alone misses. In the live pipeline the trace shows raw and repaired schema validity, and deterministic quote checks run before display. See the [evaluation log](EVALUATION_LOG.md) and the [experiment methodology](submission/EXPERIMENT_METHODOLOGY.md) for the exact rubric, results and live runner instructions.
+
+See the [submission checklist](submission/SUBMISSION_CHECKLIST.md) for the report package and remaining team actions.
 
 ## Limitations
 

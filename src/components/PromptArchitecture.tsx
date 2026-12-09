@@ -120,10 +120,11 @@ export function PromptArchitecture() {
                 </span>
               </li>
               <li>
-                <strong>v3 handles edge cases</strong>
+                <strong>v3 proposes edge-case refinements</strong>
                 <span className="muted">
-                  Joint work is split per accepted owner. Backup offers (“I can if Linh is busy”)
-                  stay flagged. If/unless commitments cannot keep a firm calendar deadline.
+                  The experimental template proposes splitting joint work per accepted owner. Backup
+                  offers (“I can if Linh is busy”) stay flagged. If/unless commitments cannot keep a
+                  firm calendar deadline.
                 </span>
               </li>
             </ul>

@@ -17,10 +17,10 @@ Emails are not published on the prototype. Examiners should use the course chann
 
 ## How to start the project
 
-You need Node.js 20 or newer (it includes npm).
+You need Node.js 24 LTS or newer (it includes npm).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -71,7 +71,7 @@ What to say in viva: who wrote each system prompt, who chose the JSON schema, wh
 | Aditi Bhutani | Edge-case presets (relative dates, dual owners, tentative phrasing) | `src/data/edgeCases.ts`              |
 | Aditya Bhatt  | Rubric, six-case table, sign-off and export                         | Evaluation page, `src/lib/export.ts` |
 
-What to say in viva: how a gold action item is matched (task words, owner family name, deadline or TBD), and why hallucination rate is lower-is-better.
+What to say in viva: how task wording matches a gold action once, with separate exact owner and deadline checks, and why hallucination rate is lower-is-better.
 
 ## Interface and pipeline work
 
@@ -130,9 +130,9 @@ Ledgerline turns a messy meeting transcript into confirmed decisions and action 
 
 **Open with.** We scored six cases: three samples times v1 and v2, against gold lists we labelled by hand. Lower hallucination rate is better. v2 is the version that recovers gold actions with a valid schema and drops v1’s invented owners and dates. A reviewer can still edit an owner, toggle Signed off, and take that into the Markdown export. That is the human check the scores assume.
 
-**Show.** Evaluation section. Read one row out loud, for example Software sprint sync v1 vs v2. Then open the gold list for that sample. A match needs task words, owner family name, and deadline or TBD. Then edit one owner, Signed off, download `ledgerline.md`, and point at the sign-off column.
+**Show.** Evaluation section. Read one row out loud, for example Software sprint sync v1 vs v2. Then open the gold list for that sample. A match uses task wording alone. Owner and deadline accuracy are scored separately. Then edit one owner, Signed off, download `ledgerline.md`, and point at the sign-off column.
 
-**Numbers to know.** Decision precision, action-item recall, owner accuracy, deadline grounding, schema validity, hallucination rate. Hallucination rate rises when owners or dates are `inferred`, or when a disallowed phrase such as invoice PDF or Percy purchase appears in actions.
+**Numbers to know.** Decision precision, action-item recall, owner accuracy, deadline grounding, schema validity, hallucination rate. Hallucination rate counts unsupported distinct confirmed decisions and action claims once, including fabricated quotes and unsupported named owners or calendar deadlines.
 
 **If they ask who labelled gold.** The team. Not a model. Stored Sample Dataset Output is a fixture, not a live call.
 
@@ -140,13 +140,13 @@ Ledgerline turns a messy meeting transcript into confirmed decisions and action 
 
 ### Krishna Solanki · Workspace and pipeline · S24CSEU0044
 
-**Open with.** I start the demo and drive Generate. `npm install`, `npm run dev`, browser to localhost 5173. Age gate first. No account. Samples stay local. Generate on a sample without a key returns pre-computed v1 or v2. A transcript leaves the machine only if someone pastes an API key.
+**Open with.** I start the demo and drive Generate. `npm ci`, `npm run dev`, browser to localhost 5173. Age gate first. No account. Samples stay local. Generate on a sample without a key returns pre-computed v1 or v2. A transcript leaves the machine only if someone pastes an API key.
 
 **Show.** Terminal, then the age gate, then Software sprint sync, Generate v1, then v2. Live API stays closed. Point at the billing note next to Generate if the examiner asks about cost: a pasted key is pay-as-you-go at the provider; there is no Ledgerline subscribe button.
 
 **If they ask why samples are pre-computed.** So evaluation is stable. A live model would change the six-case table between runs.
 
-**If they ask how to start.** Node 20, this folder, `npm install`, `npm run dev`. Preview is `npm run build` then `npm run preview` on port 4173. Keys never go in `VITE_` variables.
+**If they ask how to start.** Node 20, this folder, `npm ci`, `npm run dev`. Preview is `npm run build` then `npm run preview` on port 4173. Keys never go in `VITE_` variables.
 
 **If they ask about security.** Keys stay in memory for the tab. They are not written to session storage. Session replay stays off. Inputs are marked to be masked.
 

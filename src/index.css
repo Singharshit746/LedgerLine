@@ -4,7 +4,7 @@
   font-family: 'Ledgerline Sans';
   src:
     local('-apple-system'), local('BlinkMacSystemFont'), local('Segoe UI'), local('Roboto'),
-    local('Helvetica Neue'), local('Helvetica'), local('Arial'); /* system faces only */
+    local('Helvetica Neue'), local('Helvetica'), local('Arial');
   font-display: optional;
   font-weight: 100 900;
 }
@@ -237,10 +237,6 @@ a:hover {
   color: var(--ink);
 }
 
-.nav a[aria-current='page'] {
-  background: var(--sunken);
-}
-
 .hero {
   padding: 72px 0 36px;
   min-height: 220px;
@@ -313,8 +309,7 @@ a:hover {
   max-width: 54em;
 }
 
-.sample-row,
-.version-row {
+.sample-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -358,8 +353,7 @@ a:hover {
 
 .chip[aria-pressed='true'],
 .chip[aria-checked='true'],
-.chip[aria-selected='true'],
-.chip[data-active='true'] {
+.chip[aria-selected='true'] {
   background: var(--accent);
   border-color: var(--accent);
   color: #f4f1ea;
@@ -761,31 +755,6 @@ table.data tr:last-child td {
   border-radius: 2px;
 }
 
-.crumbs {
-  margin: 0 0 20px;
-  font-size: 13px;
-}
-
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  color: var(--muted);
-}
-
-.crumbs li:not(:last-child)::after {
-  content: '/';
-  margin-left: 8px;
-  color: var(--line);
-}
-
-.crumbs a {
-  color: var(--muted);
-}
-
 .faq-list {
   margin: 32px 0 0;
 }
@@ -896,16 +865,6 @@ table.data tr:last-child td {
 .legal li {
   max-width: 42em;
   color: var(--ink);
-}
-
-.draft-flag {
-  display: inline-block;
-  margin-bottom: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--warn);
 }
 
 .empty {
