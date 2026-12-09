@@ -10,7 +10,7 @@ import {
   fillPrompt,
 } from '../data/prompts.ts'
 import { matchSample } from '../data/samples.ts'
-import type { ApiSettings, PipelineResult, PipelineTrace, RunRecord } from '../types.ts'
+import type { ApiSettings, PipelineTrace, PromptVersion, RunRecord } from '../types.ts'
 import { completeChat, resolveApiSettings, type ChatCompletion, type ChatTurn } from './api.ts'
 import { MAX_PARTICIPANTS_CHARS, MAX_TRANSCRIPT_CHARS } from './limits.ts'
 import { describeMeetingDate } from './dates.ts'
@@ -23,19 +23,14 @@ interface RunInput {
   transcript: string
   participants: string
   meetingDate: string
-  version: import('../types.ts').PromptVersion
+  version: PromptVersion
   settings: ApiSettings
   onModelResponse?: (step: 'extract' | 'ground', response: ChatCompletion) => void
   onStatus?: (message: string) => void
   onTrace?: (trace: PipelineTrace) => void
 }
 
-function promptContext(input: {
-  transcript: string
-  participants: string
-  meetingDate: string
-  extractionJson?: string
-}) {
+function promptContext(input: { transcript: string; participants: string; meetingDate: string }) {
   const { weekday, calendar } = describeMeetingDate(input.meetingDate)
   return {
     meetingDate: input.meetingDate.trim() || 'not provided',
@@ -43,12 +38,7 @@ function promptContext(input: {
     calendar,
     participants: input.participants.trim() || 'Not provided.',
     transcript: input.transcript.trim(),
-    extractionJson: input.extractionJson,
   }
-}
-
-function cloneResult(result: PipelineResult): PipelineResult {
-  return structuredClone(result)
 }
 
 function elapsed(start: number): number {
@@ -57,20 +47,16 @@ function elapsed(start: number): number {
 
 export function makeDemoRecord(
   sourceId: string,
-  version: import('../types.ts').PromptVersion,
+  version: PromptVersion,
   meetingDate: string,
   kind: 'sample' | 'preset',
 ): RunRecord | null {
-  const demo = kind === 'sample' ? getDemoOutput(sourceId, version) : getEdgeDemo(sourceId, version)
+  const getOutput = kind === 'sample' ? getDemoOutput : getEdgeDemo
+  const demo = getOutput(sourceId, version)
   if (!demo) return null
-  const result = cloneResult(demo)
+  const result = structuredClone(demo)
   const schemaValid = isSchemaValid(result)
-  const prior =
-    version === 'v2'
-      ? kind === 'sample'
-        ? getDemoOutput(sourceId, 'v1')
-        : getEdgeDemo(sourceId, 'v1')
-      : undefined
+  const prior = version === 'v2' ? getOutput(sourceId, 'v1') : undefined
   return {
     result,
     meta: {
@@ -81,7 +67,7 @@ export function makeDemoRecord(
       presetId: kind === 'preset' ? sourceId : undefined,
       schemaValid,
       trace: demoTrace(version, schemaValid),
-      changes: version === 'v2' && prior ? diffPipeline(prior, result) : [],
+      changes: prior ? diffPipeline(prior, result) : [],
     },
   }
 }
@@ -102,10 +88,10 @@ export async function runPipeline(input: RunInput): Promise<RunRecord> {
   const preset = matchPreset(transcript, input.meetingDate)
   const userTypedKey = input.settings.apiKey.trim().length > 0
 
-  if ((sample || preset) && !userTypedKey) {
-    const id = sample?.id ?? preset?.id ?? ''
+  const fixture = sample ?? preset
+  if (fixture && !userTypedKey) {
     const record = makeDemoRecord(
-      id,
+      fixture.id,
       input.version,
       input.meetingDate,
       sample ? 'sample' : 'preset',

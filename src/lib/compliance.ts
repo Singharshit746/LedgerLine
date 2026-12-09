@@ -26,5 +26,9 @@ export function readAgeStatus(): AgeStatus {
 
 export function writeAgeStatus(status: 'ok' | 'blocked'): void {
   if (typeof sessionStorage === 'undefined') return
-  sessionStorage.setItem(AGE_STORAGE_KEY, status)
+  try {
+    sessionStorage.setItem(AGE_STORAGE_KEY, status)
+  } catch {
+    // The caller still applies the age choice for the current view.
+  }
 }

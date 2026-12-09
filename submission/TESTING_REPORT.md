@@ -12,11 +12,11 @@ Tests use Node's built-in runner without additional package dependencies. Run `n
 | JSON             | Malformed or unrelated payloads, required fields, invalid dates, unknown enum values and fenced repair                                        |
 | Prompt injection | Literal placeholder substitution and directive-style evidence rejection                                                                       |
 | Scoring          | Exact Unassigned and TBD, task recall independence and one-to-one matching                                                                    |
-| Pipeline         | Three samples, four edge presets and mocked v1, successful v2 and failed audit fallback                                                       |
+| Pipeline         | Three samples, four edge presets and mocked v1, successful v2, failed audit fallback, and provider endpoint isolation                         |
 
 ## Verification
 
-Verified with Node 24.22.1 on Windows. The locked install added 46 packages from the npm cache. Lint and production build passed. All 17 tests passed, including a CLI integration test that records a six-case run with mocked provider responses. The fixture benchmark recalculated all six cases. See the [evaluation log](../EVALUATION_LOG.md) for the resulting scores.
+Verified with Node 24.22.1 on Windows. The locked install added 46 packages from the npm cache. Lint and production build passed. All 18 tests passed, including a CLI integration test that records a six-case run with mocked provider responses. The fixture benchmark recalculated all six cases. See the [evaluation log](../EVALUATION_LOG.md) for the resulting scores.
 
 ## Manual acceptance
 

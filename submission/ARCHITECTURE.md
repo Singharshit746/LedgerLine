@@ -15,6 +15,18 @@ Ledgerline is a React and TypeScript single-page application built with Vite. Wo
 
 ## Data flow
 
+```mermaid
+flowchart LR
+    A[Transcript and meeting context] --> B{Known fixture and no key?}
+    B -->|Yes| C[Load stored demonstration]
+    B -->|No| D[Extract and validate JSON]
+    D -->|v2| E[Audit against transcript]
+    D -->|v1| F[Verify quote evidence]
+    E --> F
+    C --> G[Review, sign off, and export]
+    F --> G
+```
+
 1. A known transcript or preset without a key returns the stored result. The interface labels it as precomputed.
 2. Live v1 calls extraction once. Live v2 sends structured extraction and the transcript to a second audit request.
 3. Each model response is checked before repair. Each displayed result goes through local evidence checks. A failed v2 audit leaves a trace error and invokes v2 field checks on the first-stage fallback.

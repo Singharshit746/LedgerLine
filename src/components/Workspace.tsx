@@ -21,8 +21,14 @@ import type {
   RunRecord,
   TraceStep,
 } from '../types.ts'
-import { MASK_FIELD } from '../lib/telemetry.ts'
 import { IconCopy, IconDownload, IconRun } from './Icons.tsx'
+
+const SENSITIVE_INPUT_PROPS = {
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  autoCapitalize: 'off',
+  spellCheck: false,
+} as const
 
 const SETTINGS_KEY = 'ledgerline-api-settings'
 
@@ -41,17 +47,17 @@ function loadSettings(): ApiSettings {
     const raw = sessionStorage.getItem(SETTINGS_KEY)
     if (!raw) return defaultSettings()
     const parsed = JSON.parse(raw) as Partial<ApiSettings>
+    const provider =
+      parsed.provider === 'gemini' || parsed.provider === 'custom' ? parsed.provider : 'openai'
     return {
-      ...defaultSettings(),
-      provider:
-        parsed.provider === 'gemini' || parsed.provider === 'custom' ? parsed.provider : 'openai',
+      provider,
       model:
         typeof parsed.model === 'string'
           ? parsed.model.slice(0, MAX_MODEL_CHARS)
-          : defaultSettings().model,
+          : defaultModel(provider),
       baseUrl:
         typeof parsed.baseUrl === 'string' ? parsed.baseUrl.slice(0, MAX_BASE_URL_CHARS) : '',
-      apiKey: '', // never persist keys in sessionStorage
+      apiKey: '',
     }
   } catch {
     return defaultSettings()
@@ -98,17 +104,15 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
   const hasKey = settings.apiKey.trim().length > 0
   const sampleDemo = Boolean(activeSample || activePreset) && !hasKey
 
+  const { provider, model, baseUrl } = settings
   useEffect(() => {
     if (typeof sessionStorage === 'undefined') return
-    sessionStorage.setItem(
-      SETTINGS_KEY,
-      JSON.stringify({
-        provider: settings.provider,
-        model: settings.model,
-        baseUrl: settings.baseUrl,
-      }),
-    )
-  }, [settings])
+    try {
+      sessionStorage.setItem(SETTINGS_KEY, JSON.stringify({ provider, model, baseUrl }))
+    } catch {
+      // Storage can be unavailable in private or restricted sessions.
+    }
+  }, [provider, model, baseUrl])
 
   async function execute(next: {
     transcript: string
@@ -177,6 +181,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
     setParticipants(preset.participants)
     setMeetingDate(preset.meetingDate)
     setError('')
+    if (hasKey) return
     void execute({
       transcript: preset.transcript,
       participants: preset.participants,
@@ -189,6 +194,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
     setSettings((current) => ({
       ...current,
       provider,
+      apiKey: current.provider === provider ? current.apiKey : '',
       model:
         current.model && current.model !== defaultModel(current.provider)
           ? current.model
@@ -317,7 +323,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                   required
                   maxLength={MAX_TRANSCRIPT_CHARS}
                   disabled={!ageOk}
-                  {...MASK_FIELD}
+                  {...SENSITIVE_INPUT_PROPS}
                 />
               </div>
               <div className="meta-grid">
@@ -332,7 +338,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                     value={meetingDate}
                     onChange={(event) => setMeetingDate(event.target.value)}
                     disabled={!ageOk}
-                    {...MASK_FIELD}
+                    {...SENSITIVE_INPUT_PROPS}
                   />
                 </div>
                 <div>
@@ -347,7 +353,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                     placeholder="Names and roles, comma separated"
                     maxLength={MAX_PARTICIPANTS_CHARS}
                     disabled={!ageOk}
-                    {...MASK_FIELD}
+                    {...SENSITIVE_INPUT_PROPS}
                   />
                 </div>
               </div>
@@ -374,7 +380,6 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                         onChange={(event) => updateProvider(event.target.value as ProviderId)}
                         disabled={!ageOk}
                         autoComplete="off"
-                        data-ll-mask="true"
                       >
                         <option value="openai">OpenAI</option>
                         <option value="gemini">Gemini</option>
@@ -398,7 +403,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                         }
                         placeholder="sk-… or AIza…"
                         disabled={!ageOk}
-                        {...MASK_FIELD}
+                        {...SENSITIVE_INPUT_PROPS}
                       />
                     </div>
                     <div>
@@ -417,7 +422,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                         }
                         maxLength={MAX_MODEL_CHARS}
                         disabled={!ageOk}
-                        {...MASK_FIELD}
+                        {...SENSITIVE_INPUT_PROPS}
                       />
                     </div>
                   </div>
@@ -439,7 +444,7 @@ export function Workspace({ ageOk }: { ageOk: boolean }) {
                         maxLength={MAX_BASE_URL_CHARS}
                         placeholder="https://api.example.com/v1"
                         disabled={!ageOk}
-                        {...MASK_FIELD}
+                        {...SENSITIVE_INPUT_PROPS}
                       />
                     </div>
                   ) : null}

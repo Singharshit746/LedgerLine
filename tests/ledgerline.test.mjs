@@ -9,6 +9,7 @@ import { edgePresets } from '../src/data/edgeCases.ts'
 import { evaluationRows, scoreGold } from '../src/data/evaluation.ts'
 import { fillPrompt } from '../src/data/prompts.ts'
 import { samples } from '../src/data/samples.ts'
+import { completeChat } from '../src/lib/api.ts'
 import { hasVerbatimQuote, verifyEvidence } from '../src/lib/evidence.ts'
 import { isSchemaValid, parseModelJson } from '../src/lib/json.ts'
 import { runPipeline } from '../src/lib/pipeline.ts'
@@ -384,4 +385,22 @@ test('benchmark CLI persists fixture scores and mocked live stage provenance', a
   )
   assert.ok(liveCase.trace.steps.every((step) => step.rawSchemaValid && step.schemaValid))
   assert.equal((await read('summary.json')).cases.length, 6)
+})
+
+test('OpenAI ignores a previously selected custom endpoint', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      choices: [{ message: { content: '{}' } }],
+    }),
+  )
+  const priorEndpoint = 'https://example.test/v1'
+  await completeChat({ ...settings, baseUrl: priorEndpoint }, [])
+  assert.equal(mock.mock.calls[0].arguments[0], 'https://api.openai.com/v1/chat/completions')
+  await completeChat({ ...settings, provider: 'custom', baseUrl: priorEndpoint }, [])
+  assert.equal(mock.mock.calls[1].arguments[0], priorEndpoint + '/chat/completions')
+  await assert.rejects(
+    completeChat({ ...settings, provider: 'custom', baseUrl: '' }, []),
+    /Enter an HTTPS custom base URL/,
+  )
+  assert.equal(mock.mock.callCount(), 2)
 })

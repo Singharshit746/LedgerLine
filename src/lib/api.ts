@@ -1,4 +1,5 @@
 import type { ApiSettings, ProviderId } from '../types.ts'
+import { MAX_BASE_URL_CHARS, MAX_MODEL_CHARS } from './limits.ts'
 
 export interface ChatTurn {
   role: 'system' | 'user'
@@ -27,8 +28,8 @@ export function resolveApiSettings(user: ApiSettings): ApiSettings {
   return {
     provider: user.provider,
     apiKey: user.apiKey.trim(),
-    model: user.model.trim().slice(0, 80) || defaultModel(user.provider),
-    baseUrl: user.baseUrl.trim().slice(0, 200),
+    model: user.model.trim().slice(0, MAX_MODEL_CHARS) || defaultModel(user.provider),
+    baseUrl: user.provider === 'custom' ? user.baseUrl.trim().slice(0, MAX_BASE_URL_CHARS) : '',
   }
 }
 
@@ -40,28 +41,31 @@ export async function completeChat(
   if (!resolved.apiKey) {
     throw new Error('Add an API key in Live API to process custom transcripts.')
   }
-  return completeDirect(resolved, messages)
-}
-
-async function completeDirect(
-  settings: ApiSettings,
-  messages: ChatTurn[],
-): Promise<ChatCompletion> {
-  if (settings.provider === 'gemini') {
-    return completeGemini(settings, messages)
-  }
-  return completeOpenAI(settings, messages)
+  return resolved.provider === 'gemini'
+    ? completeGemini(resolved, messages)
+    : completeOpenAI(resolved, messages)
 }
 
 async function completeOpenAI(
   settings: ApiSettings,
   messages: ChatTurn[],
 ): Promise<ChatCompletion> {
-  const base = (settings.baseUrl || 'https://api.openai.com/v1').replace(/\/$/, '')
-  if (settings.baseUrl && !base.startsWith('https://')) {
-    throw new Error('Custom base URL must use HTTPS.')
+  let base = 'https://api.openai.com/v1'
+  if (settings.provider === 'custom') {
+    const endpoint = URL.parse(settings.baseUrl)
+    if (
+      !endpoint ||
+      endpoint.protocol !== 'https:' ||
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.search ||
+      endpoint.hash
+    ) {
+      throw new Error('Enter an HTTPS custom base URL without credentials, a query, or a fragment.')
+    }
+    base = endpoint.href.replace(/\/+$/, '')
   }
-  const model = settings.model || defaultModel(settings.provider)
+  const { model } = settings
   let response: Response
   try {
     response = await fetchWithTimeout(`${base}/chat/completions`, {
@@ -106,7 +110,7 @@ async function completeGemini(
   settings: ApiSettings,
   messages: ChatTurn[],
 ): Promise<ChatCompletion> {
-  const model = settings.model || defaultModel('gemini')
+  const { model } = settings
   const system = messages
     .filter((m) => m.role === 'system')
     .map((m) => m.content)
