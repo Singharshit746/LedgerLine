@@ -14,11 +14,20 @@ export function emptyTrace(
   const ground: TraceStep = {
     id: 'ground',
     label: 'Transcript grounding',
-    status: version === 'v1' ? 'skipped' : 'pending',
+    status: version === 'v1' || version === 'v0' ? 'skipped' : 'pending',
     model: source === 'demo' ? undefined : model,
   }
   return {
-    steps: [extract, ground],
+    steps:
+      version === 'v3'
+        ? [
+            { id: 'understand', label: 'Transcript understanding', status: 'pending' },
+            extract,
+            ground,
+            { id: 'reconcile', label: 'Reconciliation', status: 'pending' },
+            { id: 'validate', label: 'Final validation', status: 'pending' },
+          ]
+        : [extract, ground],
     totalMs: 0,
     model: source === 'demo' ? undefined : model,
     source,

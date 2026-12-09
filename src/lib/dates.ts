@@ -160,3 +160,141 @@ export function spokenDeadline(quote: string, meetingDate: string): SpokenDeadli
     ? { date, resolution: 'relative' }
     : null
 }
+
+export interface ResolvedDeadline {
+  expression: string
+  date: string
+  endDate: string
+  time: string
+  timezone: string
+  referenceDate: string
+  method: 'explicit' | 'relative' | 'range' | 'dependency' | 'none'
+  state: 'resolved' | 'unresolved' | 'conditional' | 'unstated'
+}
+
+const numberWords = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+]
+const explicitExpression = new RegExp(
+  '^(?:\\d{4}-\\d{2}-\\d{2}|(?:' +
+    monthPattern +
+    ')\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:' +
+    monthPattern +
+    ')(?:,?\\s+\\d{4})?)$',
+  'i',
+)
+const weekdayExpression = new RegExp('^(?:(?:next|this)\\s+)?(?:' + WEEKDAYS.join('|') + ')$', 'i')
+
+function resolveSingle(expression: string, meetingDate: string): SpokenDeadline | null {
+  const meeting = parseISODate(meetingDate)
+  if (
+    explicitExpression.test(expression) ||
+    weekdayExpression.test(expression) ||
+    /^(?:today|tonight|tomorrow|end of (?:this |the )?month)$/i.test(expression)
+  )
+    return spokenDeadline(expression, meetingDate)
+  if (!meeting) return null
+  let date: Date | undefined
+  if (/^yesterday$/i.test(expression)) date = addDays(meeting, -1)
+  if (/^(?:eow|end of (?:this |the )?week)$/i.test(expression))
+    date = thisWeekdayOnOrAfter(meeting, 5)
+  const relative = /^(?:in|within)\s+(\d{1,3}|[a-z]+)\s+(business\s+)?(days?|weeks?)$/i.exec(
+    expression,
+  )
+  if (relative) {
+    const count = /^\d+$/.test(relative[1])
+      ? Number(relative[1])
+      : numberWords.indexOf(relative[1].toLowerCase())
+    if (count < 0 || count > 365) return null
+    if (relative[2]) {
+      if (!/^day/i.test(relative[3])) return null
+      date = meeting
+      for (let remaining = count; remaining > 0;) {
+        date = addDays(date, 1)
+        if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6) remaining--
+      }
+    } else date = addDays(meeting, count * (/^week/i.test(relative[3]) ? 7 : 1))
+  }
+  if (!date) return null
+  return { date: formatISODate(date), resolution: 'relative' }
+}
+
+export function validTimezone(value: string): boolean {
+  if (!value) return true
+  if (!/^(?:UTC|GMT|[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+)$/i.test(value)) return false
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function resolveDeadlineExpression(
+  expression: string,
+  meetingDate: string,
+  timezone = '',
+): ResolvedDeadline {
+  const result: ResolvedDeadline = {
+    expression: expression.trim(),
+    date: '',
+    endDate: '',
+    time: '',
+    timezone: validTimezone(timezone) ? timezone : '',
+    referenceDate: meetingDate,
+    method: 'none',
+    state: 'unresolved',
+  }
+  if (!result.expression || /^tbd$/i.test(result.expression))
+    return { ...result, state: 'unstated' }
+  if (/^(?:after|once|when|upon|if|unless)\b/i.test(result.expression)) {
+    return { ...result, method: 'dependency', state: 'conditional' }
+  }
+  const stripped = result.expression.replace(/^(?:by|on|before)\s+/i, '').replace(/\.$/, '')
+  const range = /^(?:between\s+(.+)\s+and\s+(.+)|(?:from\s+)?(.+)\s+(?:to|through)\s+(.+))$/i.exec(
+    stripped,
+  )
+  if (range) {
+    const a = resolveSingle(range[1] ?? range[3], meetingDate)
+    const b = resolveSingle(range[2] ?? range[4], meetingDate)
+    if (a && b && a.date <= b.date)
+      return { ...result, date: a.date, endDate: b.date, method: 'range', state: 'resolved' }
+    return { ...result, method: 'range' }
+  }
+  const withTime =
+    /^(.+?)(?:\s+at\s+|T)(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?:\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2}|[A-Z]{2,5}|[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+))?$/i.exec(
+      stripped,
+    )
+  if (withTime) {
+    const [, date, hours, minutes = '00', period, zone] = withTime
+    const parsed = resolveSingle(date, meetingDate)
+    const hour = Number(hours)
+    if (!parsed || Number(minutes) > 59 || (period ? hour < 1 || hour > 12 : hour > 23))
+      return result
+    const tz = zone?.toUpperCase() === 'Z' ? 'UTC' : zone || result.timezone
+    if (zone && !validTimezone(tz) && !/^[+-](?:0\d|1[0-4]):?[0-5]\d$/.test(tz)) return result
+    const time24 = period ? (hour % 12) + (period.toLowerCase() === 'pm' ? 12 : 0) : hour
+    return {
+      ...result,
+      date: parsed.date,
+      time: String(time24).padStart(2, '0') + ':' + minutes,
+      timezone: tz,
+      method: parsed.resolution,
+      state: 'resolved',
+    }
+  }
+  const date = resolveSingle(stripped, meetingDate)
+  return date ? { ...result, date: date.date, method: date.resolution, state: 'resolved' } : result
+}

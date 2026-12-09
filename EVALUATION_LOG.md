@@ -35,7 +35,28 @@ Automated tests exercise relative dates with and without metadata, contested and
 For a live experiment, use a clean commit, run the tests, and supply an authorized key locally through the `LEDGERLINE_API_KEY` environment variable. One repetition makes nine model requests across the three samples when all stages succeed. Use the same model for both strategies.
 
 ```bash
-npm run benchmark -- --live --provider openai --model MODEL_ID --repeats 3
+npm run benchmark -- --live --provider openai --model MODEL_ID --repeats 3 --max-requests 27
 ```
 
 The default `benchmark-runs/` directory is Git-ignored. Retain the manifest, per-case response records, and summary. They capture model identifiers, configuration, timestamps, raw stage text, trace, and scores. Document partial and failed runs, distinguish raw from repaired schema validity, and keep live scores separate from fixture results.
+
+## Ledgerline 2.0 research dataset
+
+The original three meetings remain the fixture regression set. The synthetic research dataset adds 22 hand-labeled cases with stable gold identifiers, exact supporting quotes, and a development or held-out designation. The eight development cases and fourteen held-out cases are separate from the original fixtures. Coverage includes incident response, vendor negotiation, client meetings, and other domains. The held-out label describes separation in the runner. These cases are publicly visible and should be treated as a reproducible benchmark rather than a blind experiment.
+
+The synthetic scorer matches claims one-to-one within their kind. It accepts an exact normalized label or at least two meaningful shared terms covering half the larger term set plus overlapping evidence. The matching table records which rule was used. Review remaining paraphrase and polarity errors manually.
+
+- Decision and action precision divide matched items by extracted items of that kind. Recall divides matched items by gold items. F1 is their harmonic mean.
+- Owner and deadline accuracy divide exact field matches by extracted actions. Owner order is ignored. An unset expected deadline must stay unset. The deadline score uses the first date for ranges.
+- Quote validity is the share of extracted claims with a matching source span. Evidence support accuracy measures overlap with the gold quote, as a check on evidence attribution.
+- Unsupported claim rate counts unmatched extractions and unsupported verdicts, including unexpected contradictions. An omitted gold item reduces recall. Duplicate rate counts merged duplicate candidates divided by raw candidates when captured.
+- Conditional and contradiction scores use the corresponding gold subset as the denominator. An empty denominator returns zero. Unavailable raw-schema, latency, and token measurements are null.
+- Aggregate means and population standard deviations use completed runs only. Partial and failed runs remain in the per-case output and are counted separately.
+
+For a held-out comparison, select a provider and model you are authorized to use and set a hard request ceiling before running:
+
+```bash
+npm run benchmark -- --live --dataset held-out --versions v1,v3 --model MODEL_ID --max-requests 42
+```
+
+Use `--ablations` with a sufficient request ceiling to compare the v1 baseline, v2 prompt-only (only raw valid structured responses count), v2 validation/repair, v2 model audit without local field checks, v2 deterministic checks without model audit, and full v3. Use `--concurrency`, `--timeout-ms`, and `--retries` to bound execution. The worst-case request calculation includes each configured retry. Control-C cancels active requests and the runner preserves finished case artifacts. Live output includes JSON, CSV, dataset and prompt hashes, a Git revision, per-case responses, and aggregate summaries. v0 text outputs remain observable and are excluded from structured scoring.

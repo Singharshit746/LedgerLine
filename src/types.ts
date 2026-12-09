@@ -1,4 +1,6 @@
-export type PromptVersion = 'v1' | 'v2'
+export type FixtureVersion = 'v1' | 'v2'
+export type PromptVersion = 'v0' | FixtureVersion | 'v3'
+export type ExecutionMode = 'demo' | 'live' | 'experiment'
 export type ProviderId = 'openai' | 'gemini' | 'custom'
 export type ResultSource = 'demo' | 'live'
 export type DecisionStatus = 'confirmed' | 'tentative'
@@ -67,13 +69,14 @@ export interface PipelineResult {
 export type TraceStepStatus = 'pending' | 'running' | 'done' | 'skipped' | 'error'
 
 export interface TraceStep {
-  id: 'extract' | 'ground'
+  id: 'understand' | 'extract' | 'ground' | 'reconcile' | 'validate'
   label: string
   status: TraceStepStatus
   latencyMs?: number
   rawSchemaValid?: boolean
   schemaValid?: boolean
   model?: string
+  usage?: TokenUsage
 }
 
 export interface PipelineTrace {
@@ -82,6 +85,12 @@ export interface PipelineTrace {
   model?: string
   source: ResultSource
   schemaValid: boolean
+}
+
+export interface TokenUsage {
+  input?: number
+  output?: number
+  total?: number
 }
 
 export interface ActionEdit {
@@ -101,11 +110,16 @@ export interface RunMeta {
   schemaValid: boolean
   trace: PipelineTrace
   changes: GroundingChange[]
+  mode?: ExecutionMode
+  partial?: boolean
+  extractionCount?: number
+  duplicatesMerged?: number
 }
 
 export interface RunRecord {
   result: PipelineResult
   meta: RunMeta
+  claims?: import('./lib/claims.ts').LedgerClaim[]
 }
 
 export interface ApiSettings {

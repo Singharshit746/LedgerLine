@@ -2,6 +2,8 @@
 
 Ledgerline · Bennett University Prompt Engineering Mini-Project
 
+This is the original project contribution record. Its viva notes describe the initial release. See [README.md](README.md) for current product behavior.
+
 This file is the roster, the role split, and the viva pack. Each person owns one slice of the product and one slice of the viva. Everyone still needs the 30-second product line and the start steps.
 
 ## Team

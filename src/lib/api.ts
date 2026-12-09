@@ -1,4 +1,4 @@
-import type { ApiSettings, ProviderId } from '../types.ts'
+import type { ApiSettings, ProviderId, TokenUsage } from '../types.ts'
 import { MAX_BASE_URL_CHARS, MAX_MODEL_CHARS } from './limits.ts'
 
 export interface ChatTurn {
@@ -9,6 +9,14 @@ export interface ChatTurn {
 export interface ChatCompletion {
   text: string
   reportedModel?: string
+  usage?: TokenUsage
+}
+
+export interface ChatRequestOptions {
+  signal?: AbortSignal
+  format?: 'text' | 'json'
+  retries?: number
+  timeoutMs?: number
 }
 
 const DEFAULT_MODELS: Record<ProviderId, string> = {
@@ -36,20 +44,21 @@ export function resolveApiSettings(user: ApiSettings): ApiSettings {
 export async function completeChat(
   settings: ApiSettings,
   messages: ChatTurn[],
+  options: ChatRequestOptions = {},
 ): Promise<ChatCompletion> {
   const resolved = resolveApiSettings(settings)
-  if (!resolved.apiKey) {
-    throw new Error('Add an API key in Live API to process custom transcripts.')
-  }
+  if (!resolved.apiKey) throw new Error('Add an API key for the selected provider.')
+  options.signal?.throwIfAborted()
   return resolved.provider === 'gemini'
-    ? completeGemini(resolved, messages)
-    : completeOpenAI(resolved, messages)
+    ? completeGemini(resolved, messages, options)
+    : completeOpenAI(resolved, messages, options)
 }
 
 async function completeOpenAI(
   settings: ApiSettings,
   messages: ChatTurn[],
-): Promise<ChatCompletion> {
+  options: ChatRequestOptions,
+) {
   let base = 'https://api.openai.com/v1'
   if (settings.provider === 'custom') {
     const endpoint = URL.parse(settings.baseUrl)
@@ -65,52 +74,44 @@ async function completeOpenAI(
     }
     base = endpoint.href.replace(/\/+$/, '')
   }
-  const { model } = settings
-  let response: Response
-  try {
-    response = await fetchWithTimeout(`${base}/chat/completions`, {
+  const payload = (await requestJson(
+    base + '/chat/completions',
+    {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${settings.apiKey}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.apiKey },
       body: JSON.stringify({
-        model,
+        model: settings.model,
         temperature: GENERATION_TEMPERATURE,
-        response_format: { type: 'json_object' },
+        ...(options.format !== 'text' && { response_format: { type: 'json_object' } }),
         messages,
       }),
-    })
-  } catch (error) {
-    if (error instanceof Error && /timed out/i.test(error.message)) throw error
-    throw new Error(
-      'Could not reach the OpenAI-compatible endpoint. Check the network and base URL.',
-    )
+    },
+    options,
+  )) as {
+    model?: string
+    choices?: { message?: { content?: string } }[]
+    usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
   }
-  const payload = await readJson(response)
-  if (!response.ok) {
-    throw new Error(httpErrorMessage(response.status, errorMessageFromBody(payload)))
+  const text = payload?.choices?.[0]?.message?.content
+  if (typeof text !== 'string' || !text) throw new Error('The provider returned an empty message.')
+  const stats = payload.usage
+  return {
+    text: redactCredential(text, settings.apiKey),
+    reportedModel:
+      typeof payload.model === 'string'
+        ? redactCredential(payload.model, settings.apiKey)
+        : undefined,
+    ...(stats && {
+      usage: tokenUsage(stats.prompt_tokens, stats.completion_tokens, stats.total_tokens),
+    }),
   }
-  const text =
-    typeof payload === 'object' && payload && 'choices' in payload
-      ? String(
-          (payload as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message
-            ?.content ?? '',
-        )
-      : ''
-  if (!text) {
-    throw new Error('The API returned an empty message.')
-  }
-  const reported =
-    payload && typeof payload === 'object' && 'model' in payload ? payload.model : undefined
-  return { text, reportedModel: typeof reported === 'string' ? reported : undefined }
 }
 
 async function completeGemini(
   settings: ApiSettings,
   messages: ChatTurn[],
-): Promise<ChatCompletion> {
-  const { model } = settings
+  options: ChatRequestOptions,
+) {
   const system = messages
     .filter((m) => m.role === 'system')
     .map((m) => m.content)
@@ -119,94 +120,152 @@ async function completeGemini(
     .filter((m) => m.role === 'user')
     .map((m) => m.content)
     .join('\n\n')
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`
-  let response: Response
-  try {
-    response = await fetchWithTimeout(url, {
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(settings.model) +
+    ':generateContent'
+  const payload = (await requestJson(
+    url,
+    {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: {
           temperature: GENERATION_TEMPERATURE,
-          responseMimeType: 'application/json',
+          ...(options.format !== 'text' && { responseMimeType: 'application/json' }),
         },
       }),
-    })
-  } catch (error) {
-    if (error instanceof Error && /timed out/i.test(error.message)) throw error
-    throw new Error('Could not reach the Gemini API. Check the network and model name.')
-  }
-  const payload = await readJson(response)
-  if (!response.ok) {
-    throw new Error(httpErrorMessage(response.status, errorMessageFromBody(payload)))
-  }
-  const record = payload as {
+    },
+    options,
+  )) as {
     modelVersion?: string
     promptFeedback?: { blockReason?: string }
     candidates?: { content?: { parts?: { text?: string }[] } }[]
+    usageMetadata?: {
+      promptTokenCount?: number
+      candidatesTokenCount?: number
+      totalTokenCount?: number
+    }
   }
-  const text = record.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? ''
-  if (!text) {
-    const blocked = record.promptFeedback?.blockReason
+  const text = payload?.candidates?.[0]?.content?.parts
+    ?.map(({ text }) => (typeof text === 'string' ? text : ''))
+    .join('')
+  if (!text)
     throw new Error(
-      blocked
-        ? `Gemini blocked the request (${blocked}). Try a course-safe transcript.`
+      payload?.promptFeedback?.blockReason
+        ? 'Gemini blocked the request.'
         : 'Gemini returned an empty message.',
     )
+  const stats = payload.usageMetadata
+  return {
+    text: redactCredential(text, settings.apiKey),
+    reportedModel:
+      typeof payload.modelVersion === 'string'
+        ? redactCredential(payload.modelVersion, settings.apiKey)
+        : undefined,
+    ...(stats && {
+      usage: tokenUsage(stats.promptTokenCount, stats.candidatesTokenCount, stats.totalTokenCount),
+    }),
   }
-  return { text, reportedModel: record.modelVersion }
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), REQUEST_MS)
+function redactCredential(value: string, key: string): string {
+  return value.replaceAll(key, '[redacted]')
+}
+
+function tokenUsage(input?: number, output?: number, total?: number): TokenUsage {
+  const valid = (n?: number) =>
+    typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : undefined
+  return { input: valid(input), output: valid(output), total: valid(total) }
+}
+
+async function requestJson(
+  url: string,
+  init: RequestInit,
+  options: ChatRequestOptions,
+): Promise<unknown> {
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? REQUEST_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
+  const retries = Math.max(0, Math.min(2, Math.trunc(options.retries ?? 0)))
   try {
-    return await fetch(url, { ...init, signal: controller.signal })
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new Error(
-        'The model request timed out after 45 seconds. Try again, or load a built-in sample.',
-      )
+    for (let attempt = 0; ; attempt++) {
+      signal.throwIfAborted()
+      const response = await fetch(url, { ...init, signal, redirect: 'error' })
+      if ((response.status === 429 || response.status === 503) && attempt < retries) {
+        await response.body?.cancel()
+        await waitToRetry(response.headers.get('Retry-After'), signal)
+        continue
+      }
+      if (!response.ok) {
+        await response.body?.cancel()
+        throw new ProviderError(response.status)
+      }
+      const raw = await readBounded(response)
+      signal.throwIfAborted()
+      try {
+        return JSON.parse(raw) as unknown
+      } catch {
+        throw new Error('The provider returned a non-JSON response.')
+      }
     }
+  } catch (error) {
+    options.signal?.throwIfAborted()
+    if (timeout.aborted) throw new Error('The provider request timed out.')
+    if (error instanceof TypeError)
+      throw new Error('Could not reach the configured provider. Check the connection and endpoint.')
     throw error
-  } finally {
-    clearTimeout(timer)
   }
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  const raw = await response.text()
-  if (!raw.trim()) return {}
+async function readBounded(response: Response): Promise<string> {
+  const reader = response.body?.getReader()
+  if (!reader) return ''
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let text = ''
   try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    throw new Error('The API returned a non-JSON body. The key or endpoint may be wrong.')
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) return text + decoder.decode()
+      bytes += value.length
+      if (bytes > 2_000_000) {
+        await reader.cancel()
+        throw new Error('The provider response exceeded the supported size.')
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+  } finally {
+    reader.releaseLock()
   }
 }
 
-function errorMessageFromBody(payload: unknown): string {
-  if (typeof payload !== 'object' || payload === null) return ''
-  const record = payload as { error?: { message?: string } | string; message?: string }
-  let detail = ''
-  if (typeof record.error === 'string') detail = record.error
-  else if (record.error && typeof record.error.message === 'string') detail = record.error.message
-  else if (typeof record.message === 'string') detail = record.message
-  if (/bearer|api[_-]?key|sk-|AIza|key=/i.test(detail)) return ''
-  return detail.slice(0, 200)
+function waitToRetry(retryAfter: string | null, signal: AbortSignal): Promise<void> {
+  const seconds = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : 1
+  if (seconds > 10) throw new ProviderError(429)
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted()
+    const abort = () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort)
+      resolve()
+    }, 1000 * seconds)
+    signal.addEventListener('abort', abort, { once: true })
+  })
 }
 
-function httpErrorMessage(status: number, detail = ''): string {
-  const suffix = detail ? ` ${detail}` : ''
-  if (status === 401 || status === 403) {
-    return `Invalid or unauthorized API key.${suffix}`
+class ProviderError extends Error {
+  constructor(status: number) {
+    super(
+      status === 401 || status === 403
+        ? 'Invalid or unauthorized API key.'
+        : status === 429
+          ? 'The provider rate limit was reached. Wait and retry.'
+          : 'The provider request failed (HTTP ' + status + ').',
+    )
   }
-  if (status === 429) {
-    return `The provider rate-limited this key. Wait and retry, or use a sample transcript.${suffix}`
-  }
-  if (status >= 500) {
-    return `The model provider is unavailable (${status}).${suffix}`
-  }
-  return detail || `API request failed (${status}).`
 }
