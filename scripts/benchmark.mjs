@@ -7,7 +7,12 @@ import { parseArgs } from 'node:util'
 import { evaluationRows, scoreResult } from '../src/data/evaluation.ts'
 import { researchCases, RESEARCH_DATASET_VERSION } from '../src/data/researchCases.ts'
 import { samples } from '../src/data/samples.ts'
-import { GENERATION_TEMPERATURE, REQUEST_MS, resolveApiSettings } from '../src/lib/api.ts'
+import {
+  GENERATION_TEMPERATURE,
+  REQUEST_MS,
+  V3_AUDIT_REQUEST_MS,
+  resolveApiSettings,
+} from '../src/lib/api.ts'
 import { runPipeline } from '../src/lib/pipeline.ts'
 import { scoreResearchCase } from '../src/lib/researchScore.ts'
 
@@ -23,7 +28,7 @@ const { values } = parseArgs({
     repeats: { type: 'string', default: '1' },
     concurrency: { type: 'string', default: '1' },
     retries: { type: 'string', default: '0' },
-    'timeout-ms': { type: 'string', default: String(REQUEST_MS) },
+    'timeout-ms': { type: 'string' },
     'max-requests': { type: 'string' },
   },
 })
@@ -133,7 +138,8 @@ async function run() {
   const repeats = integer('repeats', 1, 50)
   const concurrency = integer('concurrency', 1, 8)
   const retries = integer('retries', 0, 2)
-  const timeoutMs = integer('timeout-ms', 1000, 120000)
+  const timeoutMs =
+    values['timeout-ms'] === undefined ? undefined : integer('timeout-ms', 1000, 120000)
   const apiKey =
     process.env.LEDGERLINE_API_KEY?.trim() ||
     (provider === 'gemini'
@@ -214,7 +220,8 @@ async function run() {
     node: process.version,
     parameters: {
       temperature: GENERATION_TEMPERATURE,
-      timeoutMs,
+      timeoutMs: timeoutMs ?? REQUEST_MS,
+      v3AuditTimeoutMs: timeoutMs ?? V3_AUDIT_REQUEST_MS,
       retries,
       concurrency,
       baseUrl: settings.baseUrl || undefined,

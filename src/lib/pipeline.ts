@@ -23,7 +23,9 @@ import type {
 } from '../types.ts'
 import {
   completeChat,
+  ProviderTimeoutError,
   resolveApiSettings,
+  V3_AUDIT_REQUEST_MS,
   type ChatCompletion,
   type ChatRequestOptions,
   type ChatTurn,
@@ -100,6 +102,7 @@ export const V3_AUDIT_SYSTEM = [
   untrusted,
   'Audit each extracted claim independently against the original ordered turns. Return one audit for every candidate ID. Never drop a candidate. Return JSON only.',
   'Evaluate claim, ownership, deadline, commitment and condition separately. Verdicts are supported, uncertain, contradicted or unsupported. Each verdict must have exact source spans and a short factual reason.',
+  'Use the shortest supporting quote for each field, at most one short sentence per reason, and compact JSON.',
   'Quote later corrections, cancellations, overrides and reassignments. If later evidence establishes a replacement, update the correction object with the final value and its evidence. Preserve superseded spans in contradictions only when the final outcome is still disputed; otherwise keep their history in the reason. Use empty arrays when evidence is missing.',
   'Required object shape: ' +
     JSON.stringify({
@@ -156,6 +159,9 @@ export function makeDemoRecord(
 export async function runPipeline(input: RunInput): Promise<RunRecord> {
   input.signal?.throwIfAborted()
   const { transcript, participants, timezone = '' } = input
+  if (transcript.includes('\0') || participants.includes('\0')) {
+    throw new Error('Meeting notes and participants must be plain text.')
+  }
   if (transcript.trim().length < 40)
     throw new Error('Add at least 40 characters of meeting notes or load a sample.')
   if (transcript.length > MAX_TRANSCRIPT_CHARS) {
@@ -248,7 +254,12 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
     let received = false
     try {
       input.onStageInput?.(id, messages)
-      const response = await completeChat(settings, messages, options)
+      const response = await completeChat(settings, messages, {
+        ...options,
+        timeoutMs:
+          input.timeoutMs ??
+          (version === 'v3' && id === 'ground' ? V3_AUDIT_REQUEST_MS : undefined),
+      })
       input.signal?.throwIfAborted()
       received = true
       input.onModelResponse?.(id, response)
@@ -265,6 +276,7 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
     } catch (error) {
       step(id, {
         status: 'error',
+        ...(error instanceof ProviderTimeoutError && { timedOut: true }),
         latencyMs: elapsed(start),
         rawSchemaValid: received ? false : undefined,
       })
@@ -352,7 +364,9 @@ async function runLive(input: RunInput, sampleId?: string, presetId?: string): P
       projected.grounding_audit.applied = Boolean(audits)
       if (partial)
         projected.grounding_audit.notes.push(
-          'The semantic audit failed. Candidate claims need review.',
+          trace.steps.some((stage) => stage.id === 'ground' && stage.timedOut)
+            ? 'The provider timed out during the semantic audit. Candidate claims need review.'
+            : 'The semantic audit failed. Candidate claims need review.',
         )
       if (!isSchemaValid(projected)) throw new Error('The final ledger did not pass validation.')
       return projected

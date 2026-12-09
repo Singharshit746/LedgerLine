@@ -34,6 +34,12 @@ The workspace is client-side. A live request sends the input and current prompt 
 
 ## Verify and benchmark
 
+### Security and deployment
+
+Publish only the generated `dist/` directory over HTTPS. The build embeds a Content Security Policy and generates `dist/_headers` for compatible hosts. On other hosts, apply the same HTTP headers in the hosting configuration and verify the deployed responses. The policy permits HTTPS requests to the provider selected by the user, including custom providers. The Vite development server is for local use.
+
+API keys stay in browser memory for the current page. Provider requests omit ambient cookies and referrers. A tab can make up to 24 provider requests per minute, including retries. Browser profiles are the storage boundary for saved meetings. Use separate browser profiles on shared devices.
+
 ```bash
 npm run lint
 npm test

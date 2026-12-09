@@ -21,22 +21,47 @@ export interface ChatRequestOptions {
 
 const DEFAULT_MODELS: Record<ProviderId, string> = {
   openai: 'gpt-4o-mini',
-  gemini: 'gemini-2.0-flash',
+  gemini: 'gemini-3.6-flash',
   custom: 'gpt-4o-mini',
 }
 
 export const GENERATION_TEMPERATURE = 0.2
 export const REQUEST_MS = 45000
+export const V3_AUDIT_REQUEST_MS = 120000
+const browserRequestTimes: number[] = []
+
+function takeBrowserRequestSlot() {
+  if (typeof window === 'undefined') return
+  const now = performance.now()
+  while (browserRequestTimes.length && now - browserRequestTimes[0] >= 60_000) {
+    browserRequestTimes.shift()
+  }
+  if (browserRequestTimes.length >= 24) {
+    throw new Error('This tab reached its live request limit. Wait a minute before retrying.')
+  }
+  browserRequestTimes.push(now)
+}
+
+export class ProviderTimeoutError extends Error {
+  constructor(timeoutMs: number) {
+    super(`The provider request timed out after ${timeoutMs / 1000} seconds.`)
+  }
+}
 
 export function defaultModel(provider: ProviderId): string {
   return DEFAULT_MODELS[provider]
 }
 
 export function resolveApiSettings(user: ApiSettings): ApiSettings {
+  const model = user.model.trim()
   return {
     provider: user.provider,
     apiKey: user.apiKey.trim(),
-    model: user.model.trim().slice(0, MAX_MODEL_CHARS) || defaultModel(user.provider),
+    model:
+      (user.provider === 'gemini' ? model.replace(/^models\//, '') : model).slice(
+        0,
+        MAX_MODEL_CHARS,
+      ) || defaultModel(user.provider),
     baseUrl: user.provider === 'custom' ? user.baseUrl.trim().slice(0, MAX_BASE_URL_CHARS) : '',
   }
 }
@@ -48,10 +73,34 @@ export async function completeChat(
 ): Promise<ChatCompletion> {
   const resolved = resolveApiSettings(settings)
   if (!resolved.apiKey) throw new Error('Add an API key for the selected provider.')
+  if (resolved.apiKey.length > 1024 || !/^[!-~]+$/.test(resolved.apiKey)) {
+    throw new Error('Enter a single API key without internal spaces or line breaks.')
+  }
+  if (
+    resolved.model === resolved.apiKey ||
+    (resolved.apiKey.length >= 12 &&
+      (resolved.baseUrl.includes(resolved.apiKey) ||
+        resolved.baseUrl.includes(encodeURIComponent(resolved.apiKey))))
+  ) {
+    throw new Error('Enter the API key in the API key field only.')
+  }
   options.signal?.throwIfAborted()
-  return resolved.provider === 'gemini'
-    ? completeGemini(resolved, messages, options)
-    : completeOpenAI(resolved, messages, options)
+  try {
+    return await (resolved.provider === 'gemini'
+      ? completeGemini(resolved, messages, options)
+      : completeOpenAI(resolved, messages, options))
+  } catch (error) {
+    if (!(error instanceof ProviderError) || error.status !== 404) throw error
+    const setting =
+      resolved.provider === 'custom'
+        ? 'base URL and model identifier'
+        : 'model identifier and your API key’s access to that model'
+    throw new Error(
+      'The provider could not find the configured model or endpoint (HTTP 404). In Settings → Live provider, check the ' +
+        setting +
+        '.',
+    )
+  }
 }
 
 async function completeOpenAI(
@@ -75,7 +124,7 @@ async function completeOpenAI(
     base = endpoint.href.replace(/\/+$/, '')
   }
   const payload = (await requestJson(
-    base + '/chat/completions',
+    base.endsWith('/chat/completions') ? base : base + '/chat/completions',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.apiKey },
@@ -186,13 +235,21 @@ async function requestJson(
   init: RequestInit,
   options: ChatRequestOptions,
 ): Promise<unknown> {
-  const timeout = AbortSignal.timeout(options.timeoutMs ?? REQUEST_MS)
+  const timeoutMs = options.timeoutMs ?? REQUEST_MS
+  const timeout = AbortSignal.timeout(timeoutMs)
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
   const retries = Math.max(0, Math.min(2, Math.trunc(options.retries ?? 0)))
   try {
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted()
-      const response = await fetch(url, { ...init, signal, redirect: 'error' })
+      takeBrowserRequestSlot()
+      const response = await fetch(url, {
+        ...init,
+        signal,
+        credentials: 'omit',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
+      })
       if ((response.status === 429 || response.status === 503) && attempt < retries) {
         await response.body?.cancel()
         await waitToRetry(response.headers.get('Retry-After'), signal)
@@ -212,7 +269,7 @@ async function requestJson(
     }
   } catch (error) {
     options.signal?.throwIfAborted()
-    if (timeout.aborted) throw new Error('The provider request timed out.')
+    if (timeout.aborted) throw new ProviderTimeoutError(timeoutMs)
     if (error instanceof TypeError)
       throw new Error('Could not reach the configured provider. Check the connection and endpoint.')
     throw error
@@ -259,6 +316,8 @@ function waitToRetry(retryAfter: string | null, signal: AbortSignal): Promise<vo
 }
 
 class ProviderError extends Error {
+  readonly status: number
+
   constructor(status: number) {
     super(
       status === 401 || status === 403
@@ -267,5 +326,6 @@ class ProviderError extends Error {
           ? 'The provider rate limit was reached. Wait and retry.'
           : 'The provider request failed (HTTP ' + status + ').',
     )
+    this.status = status
   }
 }

@@ -142,6 +142,7 @@ export function Workspace(props: Props) {
         <label className="inline-control">
           Strategy{' '}
           <select
+            aria-label="Strategy"
             value={version}
             disabled={busy}
             onChange={(event) => props.onVersion(event.target.value as PromptVersion)}
@@ -183,7 +184,9 @@ export function Workspace(props: Props) {
       </div>
       {run?.record.meta.partial && (
         <p className="product-warning" role="status">
-          The model audit failed. Review the incomplete results before relying on them.
+          {run.record.meta.trace.steps.some((step) => step.id === 'ground' && step.timedOut)
+            ? 'The provider timed out during the audit. Your extraction is still available for review.'
+            : 'The model audit failed. Review the incomplete results before relying on them.'}
         </p>
       )}
       {isArchived && (

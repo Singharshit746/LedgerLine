@@ -117,6 +117,32 @@ test('malformed v3 audit returns uncertain claims and reports partial execution'
   assert.equal(run.result.action_items.length, 0)
 })
 
+test('v3 grounding has its own timeout and preserves candidates when it expires', async (t) => {
+  const auditTimer = new AbortController()
+  const timeouts = t.mock.method(AbortSignal, 'timeout', (ms) =>
+    ms === 120000 ? auditTimer.signal : new AbortController().signal,
+  )
+  let call = 0
+  t.mock.method(globalThis, 'fetch', async (_url, { signal }) => {
+    if (call++ === 0) {
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify({ claims: [candidate] }) } }],
+      })
+    }
+    auditTimer.abort()
+    signal.throwIfAborted()
+  })
+  const run = await runPipeline(request)
+  assert.deepEqual(
+    timeouts.mock.calls.map(({ arguments: [ms] }) => ms),
+    [45000, 120000],
+  )
+  assert.equal(run.meta.partial, true)
+  assert.equal(run.meta.trace.steps.find(({ id }) => id === 'ground').timedOut, true)
+  assert.match(run.result.grounding_audit.notes[0], /timed out/)
+  assert.equal(run.claims[0].verification, 'uncertain')
+})
+
 test('v3 preserves a later reassignment, original evidence, and conditional deadlines', async (t) => {
   const transcript = notes + '\nLEA: I will send the recap next Friday if Finance approves.'
   const later = segmentTranscript(transcript).at(-1)

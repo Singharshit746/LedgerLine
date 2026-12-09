@@ -23,8 +23,8 @@ export function Evaluation() {
         </p>
       </div>
 
-      <div className="wrap" style={{ marginTop: 40 }}>
-        <h3 style={{ margin: '0 0 12px', fontSize: 20, letterSpacing: '-0.02em' }}>Rubric</h3>
+      <div className="wrap evaluation-section">
+        <h3 className="evaluation-subheading">Rubric</h3>
         <ul className="fail-list">
           {rubric.map((item) => (
             <li key={item.name}>
@@ -35,11 +35,9 @@ export function Evaluation() {
         </ul>
       </div>
 
-      <div className="wrap-wide" style={{ marginTop: 40 }}>
-        <h3 style={{ margin: '0 0 12px', fontSize: 20, letterSpacing: '-0.02em' }}>
-          Six-case benchmark
-        </h3>
-        <p className="tiny muted" style={{ marginBottom: 12 }}>
+      <div className="wrap-wide evaluation-section">
+        <h3 className="evaluation-subheading">Six-case benchmark</h3>
+        <p className="tiny muted evaluation-note">
           Sample Dataset Output (Pre-computed). Hallucination rate is lower-is-better. Failure and
           fix columns summarize the annotated fixture errors.
         </p>
@@ -85,9 +83,9 @@ export function Evaluation() {
         </div>
       </div>
 
-      <div className="wrap" style={{ marginTop: 48 }}>
-        <h3 style={{ margin: '0 0 12px', fontSize: 20, letterSpacing: '-0.02em' }}>Gold lists</h3>
-        <p className="muted" style={{ marginBottom: 16 }}>
+      <div className="wrap evaluation-section evaluation-section-spaced">
+        <h3 className="evaluation-subheading">Gold lists</h3>
+        <p className="muted evaluation-note">
           These are the action items a human annotator kept. Use them when you inspect a live run.
         </p>
         <div className="stack">
@@ -109,7 +107,7 @@ export function Evaluation() {
         </div>
       </div>
 
-      <div className="wrap" style={{ marginTop: 48 }}>
+      <div className="wrap evaluation-section evaluation-section-spaced">
         <h3>Synthetic research cases</h3>
         <p className="section-copy">
           {researchCases.length} additional cases have evidence-backed gold labels. The development
@@ -138,10 +136,8 @@ export function Evaluation() {
           ))}
         </details>
       </div>
-      <div className="wrap" style={{ marginTop: 48 }} id="limitations">
-        <h3 style={{ margin: '0 0 12px', fontSize: 20, letterSpacing: '-0.02em' }}>
-          Limitations and responsible AI
-        </h3>
+      <div className="wrap evaluation-section evaluation-section-spaced" id="limitations">
+        <h3 className="evaluation-subheading">Limitations and responsible AI</h3>
         <ul className="fail-list">
           <li>
             <strong>Hallucination on implicit commitments</strong>

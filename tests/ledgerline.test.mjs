@@ -424,3 +424,64 @@ test('OpenAI ignores a previously selected custom endpoint', async (t) => {
   )
   assert.equal(mock.mock.callCount(), 2)
 })
+
+test('Gemini uses a current default and accepts model resource names', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ candidates: [{ content: { parts: [{ text: '{}' }] } }] }),
+  )
+  const gemini = { ...settings, provider: 'gemini', model: '' }
+  await completeChat(gemini, [])
+  await completeChat({ ...gemini, model: 'models/gemini-example' }, [])
+  assert.match(mock.mock.calls[0].arguments[0], /\/models\/gemini-3\.6-flash:generateContent$/)
+  assert.match(mock.mock.calls[1].arguments[0], /\/models\/gemini-example:generateContent$/)
+})
+
+test('custom completion URLs are used once and 404 errors give safe configuration guidance', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ error: { message: 'private provider details' } }, { status: 404 }),
+  )
+  const endpoint = 'https://example.test/v1/chat/completions'
+  await assert.rejects(
+    completeChat({ ...settings, provider: 'custom', baseUrl: endpoint }, []),
+    (error) => {
+      assert.match(error.message, /HTTP 404.*Settings.*base URL and model identifier/)
+      assert.doesNotMatch(error.message, /private provider details/)
+      return true
+    },
+  )
+  assert.equal(mock.mock.calls[0].arguments[0], endpoint)
+})
+
+test('provider requests omit ambient credentials and reject malformed keys before network access', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ choices: [{ message: { content: '{}' } }] }),
+  )
+  await assert.rejects(
+    completeChat({ ...settings, apiKey: 'invalid\r\nkey' }, []),
+    /single API key/,
+  )
+  await assert.rejects(
+    completeChat({ ...settings, model: settings.apiKey }, []),
+    /API key field only/,
+  )
+  await completeChat(settings, [])
+  assert.equal(mock.mock.callCount(), 1)
+  const request = mock.mock.calls[0].arguments[1]
+  assert.equal(request.credentials, 'omit')
+  assert.equal(request.redirect, 'error')
+  assert.equal(request.referrerPolicy, 'no-referrer')
+})
+
+test('the browser request limit stops excess calls before contacting the provider', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ choices: [{ message: { content: '{}' } }] }),
+  )
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
+  try {
+    for (let i = 0; i < 24; i++) await completeChat(settings, [])
+    await assert.rejects(completeChat(settings, []), /tab reached its live request limit/)
+    assert.equal(mock.mock.callCount(), 24)
+  } finally {
+    Reflect.deleteProperty(globalThis, 'window')
+  }
+})

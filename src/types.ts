@@ -7,7 +7,6 @@ export type DecisionStatus = 'confirmed' | 'tentative'
 export type DeadlineResolution = 'explicit' | 'relative' | 'unstated' | 'inferred'
 export type AssignmentStatus = 'confirmed' | 'unassigned' | 'inferred'
 export type AuditAction = 'kept' | 'corrected' | 'removed' | 'flagged'
-export type OutputTab = 'actions' | 'decisions' | 'audit' | 'json'
 
 export interface SampleMeeting {
   id: string
@@ -73,6 +72,7 @@ export interface TraceStep {
   label: string
   status: TraceStepStatus
   latencyMs?: number
+  timedOut?: boolean
   rawSchemaValid?: boolean
   schemaValid?: boolean
   model?: string
@@ -91,13 +91,6 @@ export interface TokenUsage {
   input?: number
   output?: number
   total?: number
-}
-
-export interface ActionEdit {
-  task: string
-  owner: string
-  deadline: string
-  approved: boolean
 }
 
 export interface RunMeta {
